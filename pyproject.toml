@@ -1,0 +1,132 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gga-agent"
+version = "0.1.0"
+description = "Generalist gaming agent for the Kaggle 'Generalist Gaming Agent' competition"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "Generalist Gaming Agent contributors" }]
+keywords = ["reinforcement-learning", "agents", "kaggle", "games", "vlm"]
+classifiers = [
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.26",
+    "pillow>=10.0",
+    "pyyaml>=6.0",
+    "gymnasium>=0.29",
+    "torch>=2.2",
+    "stable-baselines3>=2.3",
+]
+
+[project.optional-dependencies]
+llm = [
+    "transformers>=4.40",
+    "accelerate>=0.30",
+    "compressed-tensors>=0.5",
+]
+env = [
+    "playwright==1.60.0",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "pre-commit>=3.7",
+    "types-PyYAML",
+]
+all = ["gga-agent[llm,env,dev]"]
+
+[project.urls]
+Homepage = "https://github.com/your-org/generalist-gaming-agent"
+Issues = "https://github.com/your-org/generalist-gaming-agent/issues"
+
+[project.scripts]
+gga-eval = "gga_agent.eval.harness:main"
+gga-train-ppo = "scripts.train_ppo_sample:main"
+gga-make-agent = "scripts.make_submission_agent:main"
+
+[tool.setuptools]
+packages = ["gga_agent"]
+
+[tool.setuptools.package-data]
+gga_agent = ["py.typed"]
+
+# ---------------- Ruff ----------------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["gga_agent", "tests", "scripts"]
+extend-exclude = ["notebooks", "docs", "assets", "kit"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "RUF", "ANN", "D"]
+ignore = [
+    "D203",   # conflict with D211
+    "D213",   # conflict with D212
+    "ANN101", # missing self annotation
+    "ANN102", # missing cls annotation
+    "ANN401", # dynamically typed args (Any) allowed at boundaries
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D", "ANN"]
+"scripts/*" = ["D"]
+"gga_agent/kaggle/*" = ["D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# ---------------- Mypy ----------------
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unreachable = true
+disallow_any_generics = false
+ignore_missing_imports = true
+exclude = ["notebooks", "docs", "assets", "kit", "scripts"]
+
+[[tool.mypy.overrides]]
+module = ["stable_baselines3.*", "playwright.*", "compressed_tensors.*"]
+ignore_missing_imports = true
+
+# ---------------- Pytest ----------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra -q --strict-markers --cov=gga_agent --cov-report=term-missing"
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "slow: slow tests (deselect with '-m \"not slow\"')",
+    "env: requires Playwright / sample games",
+    "gpu: requires a GPU",
+]
+
+# ---------------- Coverage ----------------
+[tool.coverage.run]
+branch = true
+source = ["gga_agent"]
+omit = ["gga_agent/kaggle/*", "*/tests/*"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]
