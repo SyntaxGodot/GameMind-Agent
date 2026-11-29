@@ -1,0 +1,86 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+.installed.cfg
+*.egg
+
+# ---- Virtual environments ----
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# ---- Testing / coverage ----
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+
+# ---- Type checking / linting ----
+.mypy_cache/
+.ruff_cache/
+.dmypy.json
+dmypy.json
+
+# ---- Notebooks ----
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+
+# ---- Kaggle / competition artifacts ----
+/kaggle/
+/submission*.parquet
+/submission*.csv
+/agent.py                  # generated; not the source (source lives in gga_agent/kaggle/)
+/model_weights/
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.pth
+*.onnx
+
+# ---- Playwright / browsers ----
+/ms-playwright/
+/playwright-report/
+/test-results/
+chromium/
+assets/                     # sample games are attached via Kaggle dataset, not committed
+kit/                        # offline installers; too large for git
+
+# ---- Data / logs / runs ----
+/data/
+/logs/
+/runs/
+/wandb/
+*.log
+*.out
+*.parquet
+
+# ---- Configs with secrets ----
+configs/local_*.yaml
+.env
+.env.*
+
+# ---- OS / editors ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# ---- Docker ----
+.dockerignore
