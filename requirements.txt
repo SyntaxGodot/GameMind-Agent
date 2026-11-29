@@ -1,0 +1,12 @@
+# Runtime dependencies (mirrors [project].dependencies in pyproject.toml)
+# Pinned to minimum versions that the competition environment supports.
+numpy>=1.26
+pillow>=10.0
+pyyaml>=6.0
+gymnasium>=0.29
+torch>=2.2
+stable-baselines3>=2.3
+
+# Optional: local sample-game playback via Playwright (matches Data page pin)
+# Uncomment in `env` extras or install via `pip install -e .[env]`
+# playwright==1.60.0
