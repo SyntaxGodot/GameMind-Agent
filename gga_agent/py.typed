@@ -1,0 +1,4 @@
+# Marker file for PEP 561.
+# The presence of this empty (or comment-only) file tells type checkers such as
+# mypy and pyright that the `gga_agent` package ships inline type information.
+# It is referenced in pyproject.toml under [tool.setuptools.package-data].
