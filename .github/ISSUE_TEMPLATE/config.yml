@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Kaggle Competition Page
+    url: https://www.kaggle.com/competitions/generalist-gaming-agent
+    about: Official competition overview, timeline, and prizes.
+  - name: Kaggle Data Tab
+    url: https://www.kaggle.com/competitions/generalist-gaming-agent/data
+    about: Dataset documentation, harness protocol, and local play instructions.
+  - name: Kaggle Discussion Forum
+    url: https://www.kaggle.com/competitions/generalist-gaming-agent/discussion
+    about: Ask competition-related questions to the host and community.
