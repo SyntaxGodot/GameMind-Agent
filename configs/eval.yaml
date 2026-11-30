@@ -1,0 +1,23 @@
+# Configuration for the evaluation harness CLI (scripts/run_eval.py).
+# Uses gga_agent.eval.EvaluationHarness.
+# The games listed here are the four sample games shipped with the competition
+# dataset. Hidden games are not listed, since they are only revealed during
+# evaluation.
+
+seed: 0
+
+agent:
+  policy: heuristic
+  seed: 0
+
+env:
+  game: off_line
+  minutes: 10.0
+  headless: true
+
+eval:
+  games:
+    - off_line
+  repeats: 1
+  output_dir: runs/eval
+  report_format: markdown

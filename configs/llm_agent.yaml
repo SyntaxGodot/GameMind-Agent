@@ -1,0 +1,31 @@
+# Configuration for the VLM/LLM planner.
+# The backend is loaded inside LLMPolicy. To attach a custom backend
+# (e.g. vLLM, llama.cpp), construct the policy programmatically and pass it
+# in; this YAML covers the policy-side scheduling and memory settings.
+
+seed: 42
+
+agent:
+  policy: llm
+  seed: 42
+  device: cuda
+  max_decision_s: 2.0
+  memory_size: 128
+  reflection_every_n: 6
+  extra:
+    model_id: "llava-hf/llava-1.5-7b-hf"
+    quantization: "4bit"
+    temperature: 0.0
+    max_new_tokens: 128
+
+env:
+  game: off_line
+  minutes: 10.0
+  headless: true
+
+eval:
+  games:
+    - off_line
+  repeats: 1
+  output_dir: runs/llm
+  report_format: markdown
