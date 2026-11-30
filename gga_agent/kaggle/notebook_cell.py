@@ -85,7 +85,9 @@ def main(local: bool | None = None) -> None:
             "the Kaggle notebook with the competition dataset attached."
         ) from exc
 
-    is_rerun = local is False or (local is None and bool(os.environ.get("KAGGLE_IS_COMPETITION_RERUN")))
+    is_rerun = local is False or (
+        local is None and bool(os.environ.get("KAGGLE_IS_COMPETITION_RERUN"))
+    )
     server = GGAInferenceServer()
 
     if is_rerun:

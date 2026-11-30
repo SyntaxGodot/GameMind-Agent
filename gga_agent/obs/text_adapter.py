@@ -1,11 +1,13 @@
+"""Module docstring."""
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any, Mapping
+from typing import Any
 
 from gga_agent.utils.logging import get_logger
 
-__all__ = ["TextAdapter", "ParsedBrief", "ParsedActionFeedback"]
+__all__ = ["ParsedActionFeedback", "ParsedBrief", "TextAdapter"]
 
 _LOG = get_logger(__name__)
 
@@ -14,7 +16,7 @@ _LOG = get_logger(__name__)
 class ParsedBrief:
     """Normalised game brief.
 
-    Attributes
+    Attributes:
     ----------
     description:
         One-paragraph description of the objective.
@@ -39,7 +41,7 @@ class ParsedBrief:
 class ParsedActionFeedback:
     """Normalised ``obs.last_action`` payload.
 
-    Attributes
+    Attributes:
     ----------
     tool:
         Tool used in the previous reply, if any.
@@ -86,7 +88,7 @@ class TextAdapter:
         obs:
             Raw observation with optional ``info`` and ``last_action`` attributes.
 
-        Returns
+        Returns:
         -------
         tuple[ParsedBrief, ParsedActionFeedback]
             Normalised brief and feedback. Missing fields fall back to defaults.
@@ -109,7 +111,7 @@ class TextAdapter:
         feedback:
             Optional last-action feedback to include as a short note.
 
-        Returns
+        Returns:
         -------
         str
             Prompt-ready description. Empty fields are omitted.

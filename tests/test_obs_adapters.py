@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-
 from gga_agent.obs.base import decode_jpeg, ensure_hwc_uint8, normalize_to_unit
 from gga_agent.obs.frame_adapter import FrameAdapter, FrameStack
 from gga_agent.obs.text_adapter import TextAdapter

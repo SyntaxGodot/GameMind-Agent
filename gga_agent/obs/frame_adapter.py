@@ -1,3 +1,4 @@
+"""Module docstring."""
 from __future__ import annotations
 
 from collections import deque
@@ -101,12 +102,12 @@ class FrameAdapter:
             If ``frames`` is present, all frames are pushed to keep the stack
             dense; otherwise only ``image`` is pushed.
 
-        Returns
+        Returns:
         -------
         numpy.ndarray
             ``(C * stack, H, W)`` float32 in ``[0, 1]``.
 
-        Raises
+        Raises:
         ------
         ValueError
             If ``obs`` has no usable image payload.

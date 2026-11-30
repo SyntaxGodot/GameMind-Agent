@@ -1,15 +1,13 @@
-
-
+"""Module docstring."""
 from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass, field
-from typing import Any
 
 from gga_agent.actions.base import CanonicalAction
 from gga_agent.utils.logging import get_logger
 
-__all__ = ["EpisodicMemory", "ReflectiveMemory", "MemoryEntry"]
+__all__ = ["EpisodicMemory", "MemoryEntry", "ReflectiveMemory"]
 
 _LOG = get_logger(__name__)
 
@@ -18,7 +16,7 @@ _LOG = get_logger(__name__)
 class MemoryEntry:
     """One step recorded by the episodic memory.
 
-    Attributes
+    Attributes:
     ----------
     step:
         Monotonic step index within the game.

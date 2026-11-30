@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import numpy as np
 import pytest
-
 from gga_agent.actions.base import CanonicalAction
 from gga_agent.obs.frame_adapter import FrameAdapter
 from gga_agent.obs.text_adapter import TextAdapter

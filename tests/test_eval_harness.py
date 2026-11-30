@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from gga_agent.eval.harness import EvaluationHarness, HarnessConfig
 from gga_agent.eval.metrics import SampleBaseline, mean_score, normalize_score
 

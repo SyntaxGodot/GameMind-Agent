@@ -1,12 +1,17 @@
-
+"""Module docstring."""
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import Any, Final, Protocol
 
 from gga_agent.utils.logging import get_logger
 
-__all__ = ["PolicyFactory", "register_policy", "unregister_policy", "build_policy", "available_policies"]
+__all__ = [
+    "PolicyFactory",
+    "available_policies",
+    "build_policy",
+    "register_policy",
+    "unregister_policy",
+]
 
 _LOG = get_logger(__name__)
 
@@ -51,7 +56,7 @@ def register_policy(name: str, factory: PolicyFactory, *, force: bool = False) -
     force:
         Allow overwriting a reserved or already-registered name.
 
-    Raises
+    Raises:
     ------
     ValueError
         If ``name`` is empty or not lower-case.
@@ -61,7 +66,9 @@ def register_policy(name: str, factory: PolicyFactory, *, force: bool = False) -
     if not name or name != name.lower():
         raise ValueError(f"policy name must be non-empty and lower-case, got {name!r}")
     if (name in _RESERVED or name in _REGISTRY) and not force:
-        raise KeyError(f"policy {name!r} is reserved or already registered; pass force=True to override")
+        raise KeyError(
+            f"policy {name!r} is reserved or already registered; pass force=True to override"
+        )
     _REGISTRY[name] = factory
     _LOG.info("registered policy %r (force=%s)", name, force)
 
@@ -69,7 +76,7 @@ def register_policy(name: str, factory: PolicyFactory, *, force: bool = False) -
 def unregister_policy(name: str) -> None:
     """Remove a previously registered (non-reserved) policy.
 
-    Raises
+    Raises:
     ------
     KeyError
         If the name is reserved or not registered.
@@ -94,20 +101,20 @@ def build_policy(name: str, **kwargs: Any) -> Any:
     **kwargs:
         Forwarded to the policy constructor.
 
-    Returns
+    Returns:
     -------
     Any
         A policy instance. All built-ins implement
         :class:`gga_agent.policies.base.Policy`.
 
-    Raises
+    Raises:
     ------
     ValueError
         If ``name`` is empty.
     KeyError
         If ``name`` is not registered and not built-in.
 
-    Examples
+    Examples:
     --------
     >>> build_policy("heuristic", seed=0)  # doctest: +SKIP
     <gga_agent.policies.heuristic.HeuristicPolicy ...>

@@ -1,4 +1,4 @@
-
+"""Module docstring."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -25,7 +25,7 @@ IntentName = Literal[
 class CanonicalAction:
     """Tool-agnostic action produced by a policy.
 
-    Attributes
+    Attributes:
     ----------
     intent:
         High-level intent matching one of the 11 harness tools (or ``"noop"``

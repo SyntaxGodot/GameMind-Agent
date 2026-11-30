@@ -1,14 +1,13 @@
-
-
+"""Module docstring."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 from gga_agent.policies.memory import EpisodicMemory, ReflectiveMemory
 from gga_agent.utils.logging import get_logger
 
-__all__ = ["ReflectionLoop", "ReflectionConfig"]
+__all__ = ["ReflectionConfig", "ReflectionLoop"]
 
 _LOG = get_logger(__name__)
 
@@ -19,7 +18,7 @@ ReflectionFn = Callable[[str, EpisodicMemory], list[str]]
 class ReflectionConfig:
     """Scheduling parameters for reflection.
 
-    Attributes
+    Attributes:
     ----------
     every_n_steps:
         Trigger reflection every N steps.
@@ -85,7 +84,7 @@ class ReflectionLoop:
     def maybe_reflect(self) -> list[str]:
         """Run reflection if due, merge notes, and return the notes added.
 
-        Returns
+        Returns:
         -------
         list[str]
             Notes accepted into the reflective memory this call.

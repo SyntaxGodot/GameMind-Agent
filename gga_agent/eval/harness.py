@@ -1,14 +1,15 @@
+"""Module docstring."""
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Mapping
 
 from gga_agent.eval.metrics import SampleBaseline, mean_score, normalize_score
 from gga_agent.eval.report import ReportEntry, build_report
 from gga_agent.utils.logging import get_logger
 
-__all__ = ["HarnessConfig", "EvaluationHarness", "EvaluationResult"]
+__all__ = ["EvaluationHarness", "EvaluationResult", "HarnessConfig"]
 
 _LOG = get_logger(__name__)
 
@@ -19,7 +20,7 @@ GameRunner = Callable[[str], float]
 class HarnessConfig:
     """Evaluation settings.
 
-    Attributes
+    Attributes:
     ----------
     games:
         Games to run. For hidden games this list is only known at scoring time;
@@ -48,7 +49,7 @@ class HarnessConfig:
 class EvaluationResult:
     """Aggregated evaluation output.
 
-    Attributes
+    Attributes:
     ----------
     entries:
         Per-game normalized scores and metadata.
@@ -99,7 +100,7 @@ class EvaluationHarness:
             Optional mapping of ``game -> raw value``. Games present here are
             not run by the runner.
 
-        Returns
+        Returns:
         -------
         EvaluationResult
             Aggregated results and report paths.

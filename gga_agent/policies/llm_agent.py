@@ -1,3 +1,4 @@
+"""Module docstring."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -12,7 +13,7 @@ from gga_agent.policies.reflection import ReflectionConfig, ReflectionLoop
 from gga_agent.utils.logging import get_logger
 from gga_agent.utils.timing import DecisionClock
 
-__all__ = ["LLMPolicy", "LLMBackend", "OfflineBackend"]
+__all__ = ["LLMBackend", "LLMPolicy", "OfflineBackend"]
 
 _LOG = get_logger(__name__)
 
@@ -99,7 +100,7 @@ class LLMPolicy(BasePolicy):
         obs:
             Unified observation from the current step.
 
-        Returns
+        Returns:
         -------
         CanonicalAction
             Action returned by the backend, or ``skip`` on error/timeout.
@@ -113,7 +114,9 @@ class LLMPolicy(BasePolicy):
             return self._finalise(obs, CanonicalAction.noop(), refused=False)
         elapsed = self._clock.end_decision()
         if elapsed > self.max_decision_s:
-            _LOG.warning("LLM decision took %.3fs > %.3fs; returning skip", elapsed, self.max_decision_s)
+            _LOG.warning(
+                "LLM decision took %.3fs > %.3fs; returning skip", elapsed, self.max_decision_s
+            )
             return self._finalise(obs, CanonicalAction.noop(), refused=False)
         action = self._decode(raw)
         return self._finalise(obs, action, refused=False)

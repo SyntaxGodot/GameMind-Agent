@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from gga_agent.utils.logging import get_logger
@@ -26,7 +26,7 @@ _MARKDOWN_NAME = "report.md"
 class ReportEntry:
     """One game's result in the report.
 
-    Attributes
+    Attributes:
     ----------
     game:
         Game identifier.
@@ -69,7 +69,7 @@ def build_report(
     write_markdown:
         Whether to also write ``report.md``.
 
-    Returns
+    Returns:
     -------
     tuple[Path, Path | None]
         Paths to the JSON report and the markdown report (``None`` if not
@@ -78,7 +78,7 @@ def build_report(
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    timestamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     payload = {
         "timestamp": timestamp,
         "mean": round(mean, 6),

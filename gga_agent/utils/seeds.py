@@ -1,12 +1,13 @@
-
+"""Module docstring."""
 from __future__ import annotations
+
 import os
 import random
 from typing import Final
 
 from gga_agent.utils.logging import get_logger
 
-__all__ = ["seed_everything", "derive_seed"]
+__all__ = ["derive_seed", "seed_everything"]
 
 _LOG = get_logger(__name__)
 
@@ -31,17 +32,17 @@ def derive_seed(base_seed: int, salt: str) -> int:
     salt:
         A short, stable identifier. Must not be empty.
 
-    Returns
+    Returns:
     -------
     int
         A seed in ``[0, 2**32 - 1]`` derived from ``(base_seed, salt)``.
 
-    Raises
+    Raises:
     ------
     ValueError
         If ``base_seed`` is out of range or ``salt`` is empty.
 
-    Examples
+    Examples:
     --------
     >>> derive_seed(0, "policy:llm") == derive_seed(0, "policy:llm")
     True
@@ -80,12 +81,12 @@ def seed_everything(
         in that case torch raises ``RuntimeError`` at the offending op rather
         than silently producing non-reproducible results.
 
-    Raises
+    Raises:
     ------
     ValueError
         If ``seed`` is out of range.
 
-    Notes
+    Notes:
     -----
     This function does not seed the game environment itself: the harness
     (``gga.game``) is deterministic given actions and timing, so the caller

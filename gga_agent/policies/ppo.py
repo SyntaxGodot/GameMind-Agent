@@ -1,3 +1,4 @@
+"""Module docstring."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -62,7 +63,7 @@ class PPOPolicy(BasePolicy):
         obs:
             Unified observation. Its ``frame`` is used as the model input.
 
-        Returns
+        Returns:
         -------
         CanonicalAction
             Decoded action, bounded to the viewport.

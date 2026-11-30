@@ -56,7 +56,9 @@ def main() -> None:
 
     precomputed: dict[str, float] | None = None
     if args.precomputed:
-        precomputed = {k: float(v) for k, v in json.loads(Path(args.precomputed).read_text()).items()}
+        precomputed = {
+            k: float(v) for k, v in json.loads(Path(args.precomputed).read_text()).items()
+        }
         _LOG.info("loaded %d precomputed values", len(precomputed))
 
     minutes = args.minutes if args.minutes is not None else cfg.env.minutes

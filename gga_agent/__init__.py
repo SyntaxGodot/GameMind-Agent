@@ -25,9 +25,9 @@ __author__ = "Generalist Gaming Agent contributors"
 __license__ = "MIT"
 
 __all__ = [
-    "__version__",
     "__author__",
     "__license__",
+    "__version__",
     "get_agent",
     "list_policies",
 ]
@@ -40,13 +40,13 @@ _POLICY_NAMES: tuple[str, ...] = ("heuristic", "ppo", "llm")
 def list_policies() -> tuple[str, ...]:
     """Return the names of the available policy implementations.
 
-    Returns
+    Returns:
     -------
     tuple of str
         Policy names that can be passed to :func:`get_agent` and to the
         ``policy`` field of ``configs/default.yaml``.
 
-    Examples
+    Examples:
     --------
     >>> from gga_agent import list_policies
     >>> "heuristic" in list_policies()
@@ -70,17 +70,17 @@ def get_agent(policy: str = "heuristic", **kwargs: object) -> object:
     **kwargs:
         Forwarded to the policy constructor (see ``configs/*_agent.yaml``).
 
-    Returns
+    Returns:
     -------
     object
         A policy instance implementing :class:`gga_agent.policies.base.Policy`.
 
-    Raises
+    Raises:
     ------
     ValueError
         If ``policy`` is not a registered name.
 
-    Examples
+    Examples:
     --------
     >>> agent = get_agent("heuristic", seed=0)  # doctest: +SKIP
     """

@@ -1,3 +1,4 @@
+"""Module docstring."""
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
@@ -5,23 +6,23 @@ from dataclasses import dataclass
 from typing import Final
 
 __all__ = [
-    "normalize_score",
-    "mean_score",
-    "SampleBaseline",
     "SAMPLE_GAME_BASELINES",
+    "SampleBaseline",
+    "mean_score",
+    "normalize_score",
 ]
 
 #: Default floor / human baseline for the four sample games. These values are
 #: placeholders used for local evaluation only; the official baselines are
 #: applied by the competition harness at scoring time.
-SAMPLE_GAME_BASELINES: Final[Mapping[str, "SampleBaseline"]] = {}
+SAMPLE_GAME_BASELINES: Final[Mapping[str, SampleBaseline]] = {}
 
 
 @dataclass(frozen=True)
 class SampleBaseline:
     """Floor and human baseline for a sample game.
 
-    Attributes
+    Attributes:
     ----------
     floor:
         Raw value produced by doing nothing.
@@ -46,17 +47,17 @@ def normalize_score(value: float, floor: float, human: float) -> float:
     human:
         Raw value of a human baseline run.
 
-    Returns
+    Returns:
     -------
     float
         Normalized score in ``[0, 1]``.
 
-    Raises
+    Raises:
     ------
     ValueError
         If ``human <= floor``, since normalisation would be undefined.
 
-    Examples
+    Examples:
     --------
     >>> normalize_score(50, 0, 100)
     0.5
@@ -79,12 +80,12 @@ def mean_score(scores: Iterable[float]) -> float:
     scores:
         Iterable of normalized scores in ``[0, 1]``.
 
-    Returns
+    Returns:
     -------
     float
         The mean, or ``0.0`` if the iterable is empty.
 
-    Examples
+    Examples:
     --------
     >>> mean_score([0.0, 1.0])
     0.5

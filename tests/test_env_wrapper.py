@@ -6,7 +6,6 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
-
 from gga_agent.env.wrappers import GameEnv
 from tests.conftest import FakeObservation
 
@@ -57,9 +56,7 @@ def test_game_env_step(jpeg_frame: bytes) -> None:
     obs = FakeObservation(image=jpeg_frame)
     env = GameEnv(harness_factory=_fake_factory(obs), stack=2)
     env.reset()
-    frame, reward, terminated, truncated, info = env.step(
-        {"intent": 0, "x": 0, "y": 0, "key": 0}
-    )
+    frame, reward, terminated, truncated, info = env.step({"intent": 0, "x": 0, "y": 0, "key": 0})
     assert frame.shape[0] == 6
     assert reward == 0.0
     assert not terminated

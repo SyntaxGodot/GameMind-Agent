@@ -1,3 +1,4 @@
+"""Module docstring."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -38,14 +39,14 @@ class ActionAdapter:
         action:
             Canonical action produced by a policy.
 
-        Returns
+        Returns:
         -------
         Any
             Harness ``Action`` object (``tool`` + ``params``). Imported lazily
             from ``gga.protocol`` so the package remains importable without the
             competition dataset installed.
 
-        Raises
+        Raises:
         ------
         ValueError
             If ``action`` cannot be expressed as a valid harness action.
@@ -71,12 +72,12 @@ class ActionAdapter:
         raw:
             A harness ``Action`` or a mapping with ``tool`` and ``params`` keys.
 
-        Returns
+        Returns:
         -------
         CanonicalAction
             Canonical action. Unknown tools become ``noop``.
 
-        Examples
+        Examples:
         --------
         >>> adapter = ActionAdapter()
         >>> adapter.from_harness({"tool": "skip", "params": {}}).is_noop()
@@ -203,7 +204,9 @@ class ActionAdapter:
     def _point(self, action: CanonicalAction) -> tuple[int, int]:
         if action.x is None or action.y is None:
             raise ValueError(f"{action.intent} requires x and y")
-        return self._bound(action.x, self.viewport_width), self._bound(action.y, self.viewport_height)
+        return self._bound(action.x, self.viewport_width), self._bound(
+            action.y, self.viewport_height
+        )
 
     def _single_key(self, action: CanonicalAction) -> str:
         if not action.keys:
