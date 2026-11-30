@@ -1,3 +1,7 @@
+# Development, lint, type-check, and test dependencies.
+# Mirrors [project.optional-dependencies].dev in pyproject.toml.
+# Install with: pip install -r requirements-dev.txt && pip install -e .
+
 -r requirements.txt
 
 pytest>=8.0
@@ -7,6 +11,7 @@ mypy>=1.10
 pre-commit>=3.7
 types-PyYAML
 
+# Notebook tooling (local eval / submission authoring)
 jupyterlab>=4.0
 nbconvert>=7.16
 ipykernel>=6.29
