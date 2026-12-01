@@ -1,0 +1,19 @@
+# Normalize line endings for all text files.
+# This prevents "CRLF will be replaced by LF" warnings on Windows.
+* text=auto eol=lf
+
+# Explicitly declare text files you want to always be normalized.
+*.py text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+*.txt text eol=lf
+*.ipynb text eol=lf
+
+# Binary files should not be normalized.
+*.png binary
+*.jpg binary
+*.zip binary
+*.safetensors binary
+*.gguf binary
