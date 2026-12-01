@@ -40,9 +40,11 @@ class OfflineBackend:
     """
 
     def decide(self, prompt: str) -> dict[str, Any]:
+        """Return a skip action."""
         return {"tool": "skip", "params": {}}
 
     def reflect(self, prompt: str) -> list[str]:
+        """Return no notes."""
         return []
 
 

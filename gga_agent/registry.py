@@ -21,7 +21,9 @@ _RESERVED: Final[frozenset[str]] = frozenset({"heuristic", "ppo", "llm"})
 class PolicyFactory(Protocol):
     """Callable returning a policy instance given keyword arguments."""
 
-    def __call__(self, **kwargs: Any) -> Any: ...
+    def __call__(self, **kwargs: Any) -> Any:
+        """Build the policy."""
+        ...
 
 
 _REGISTRY: dict[str, PolicyFactory] = {}
