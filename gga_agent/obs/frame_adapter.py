@@ -144,5 +144,5 @@ def _resize(frame: np.ndarray, target: tuple[int, int]) -> np.ndarray:
 
     width, height = target
     img = Image.fromarray(frame)
-    img = img.resize((width, height), Image.BILINEAR)
+    img = img.resize((width, height), Image.Resampling.BILINEAR)
     return np.asarray(img, dtype=np.uint8).reshape(height, width, frame.shape[2])

@@ -13,6 +13,8 @@ from gga_agent.obs.text_adapter import TextAdapter
 from gga_agent.obs.unified import UnifiedObservationBuilder
 from gga_agent.utils.logging import get_logger
 
+_LOG = get_logger(__name__)
+
 __all__ = ["GameEnv"]
 
 ObsType = TypeVar("ObsType")
