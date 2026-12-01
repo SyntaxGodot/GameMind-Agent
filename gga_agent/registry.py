@@ -35,15 +35,15 @@ def _load_builtin(name: str) -> PolicyFactory:
     if name == "heuristic":
         from gga_agent.policies.heuristic import HeuristicPolicy
 
-        return HeuristicPolicy  # type: ignore[return-value]  # type: ignore[return-value]
+        return HeuristicPolicy  # type: ignore[return-value]
     if name == "ppo":
         from gga_agent.policies.ppo import PPOPolicy
 
-        return PPOPolicy  # type: ignore[return-value]  # type: ignore[return-value]
+        return PPOPolicy  # type: ignore[return-value]
     if name == "llm":
         from gga_agent.policies.llm_agent import LLMPolicy
 
-        return LLMPolicy  # type: ignore[return-value]  # type: ignore[return-value]
+        return LLMPolicy  # type: ignore[return-value]
     raise KeyError(name)
 
 
