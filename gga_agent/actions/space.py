@@ -1,3 +1,5 @@
+"""Module docstring."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -43,7 +45,7 @@ class ActionSpace:
     def gym_space(self) -> Any:
         """Return the corresponding Gymnasium space.
 
-        Returns
+        Returns:
         -------
         gymnasium.Space
             A ``Discrete``, ``Box``, or ``Dict`` space matching :attr:`mode`.
@@ -68,7 +70,9 @@ class ActionSpace:
         """Return the size of the discrete action space."""
         pointer_intents = 4
         key_intents = 4
-        return len(TOOL_NAMES) + pointer_intents * _GRID * _GRID + key_intents * (len(NAMED_KEYS) + 26)
+        return (
+            len(TOOL_NAMES) + pointer_intents * _GRID * _GRID + key_intents * (len(NAMED_KEYS) + 26)
+        )
 
     def from_policy_output(self, out: Any) -> CanonicalAction:
         """Convert a policy output into a :class:`CanonicalAction`.
@@ -80,12 +84,12 @@ class ActionSpace:
             - ``np.ndarray`` of shape ``(4,)`` for ``continuous`` mode,
             - ``dict`` for ``structured`` mode.
 
-        Returns
+        Returns:
         -------
         CanonicalAction
             Canonical action bounded to the viewport.
 
-        Raises
+        Raises:
         ------
         ValueError
             If ``out`` is malformed for the configured mode.
@@ -126,7 +130,11 @@ class ActionSpace:
         idx -= pointer_span
         key_slot = idx // (len(NAMED_KEYS) + 26)
         key_idx = idx % (len(NAMED_KEYS) + 26)
-        key = NAMED_KEYS[key_idx] if key_idx < len(NAMED_KEYS) else chr(ord("a") + key_idx - len(NAMED_KEYS))
+        key = (
+            NAMED_KEYS[key_idx]
+            if key_idx < len(NAMED_KEYS)
+            else chr(ord("a") + key_idx - len(NAMED_KEYS))
+        )
         intent = ("press_key", "hold_keys", "key_down", "key_up")[key_slot]
         return CanonicalAction(intent=intent, keys=(key,))  # type: ignore[arg-type]
 
@@ -136,8 +144,12 @@ class ActionSpace:
         intent_idx = int(np.argmax(vec[:1]))
         if intent_idx == 0:
             return CanonicalAction.noop()
-        x = int(np.clip((vec[1] + 1.0) / 2.0 * (self.viewport_width - 1), 0, self.viewport_width - 1))
-        y = int(np.clip((vec[2] + 1.0) / 2.0 * (self.viewport_height - 1), 0, self.viewport_height - 1))
+        x = int(
+            np.clip((vec[1] + 1.0) / 2.0 * (self.viewport_width - 1), 0, self.viewport_width - 1)
+        )
+        y = int(
+            np.clip((vec[2] + 1.0) / 2.0 * (self.viewport_height - 1), 0, self.viewport_height - 1)
+        )
         duration = int(np.clip((vec[3] + 1.0) / 2.0 * _MAX_DURATION_MS, 0, _MAX_DURATION_MS))
         return CanonicalAction(intent="click", x=x, y=y, duration_ms=duration)
 
@@ -148,7 +160,11 @@ class ActionSpace:
         x = int(np.clip(int(out.get("x", 0)), 0, self.viewport_width - 1))
         y = int(np.clip(int(out.get("y", 0)), 0, self.viewport_height - 1))
         key_idx = int(out.get("key", 0))
-        key = NAMED_KEYS[key_idx] if key_idx < len(NAMED_KEYS) else chr(ord("a") + key_idx - len(NAMED_KEYS))
+        key = (
+            NAMED_KEYS[key_idx]
+            if key_idx < len(NAMED_KEYS)
+            else chr(ord("a") + key_idx - len(NAMED_KEYS))
+        )
         if intent in {"press_key", "hold_keys", "key_down", "key_up"}:
             return CanonicalAction(intent=intent, keys=(key,))  # type: ignore[arg-type]
         return CanonicalAction(intent=intent, x=x, y=y)  # type: ignore[arg-type]

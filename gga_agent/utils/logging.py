@@ -19,7 +19,7 @@ import os
 import sys
 from typing import Final
 
-__all__ = ["get_logger", "configure_logging", "DEFAULT_FORMAT", "DEFAULT_LEVEL"]
+__all__ = ["DEFAULT_FORMAT", "DEFAULT_LEVEL", "configure_logging", "get_logger"]
 
 #: Format string used by every handler installed by this module.
 DEFAULT_FORMAT: Final[str] = "%(asctime)s %(levelname)-8s [%(name)s] %(message)s"
@@ -48,12 +48,12 @@ def _resolve_level(level: int | str | None) -> int:
         name (``"debug"``). If ``None``, the ``GGA_LOG_LEVEL`` environment
         variable is consulted, then :data:`DEFAULT_LEVEL`.
 
-    Returns
+    Returns:
     -------
     int
         A valid :mod:`logging` level.
 
-    Examples
+    Examples:
     --------
     >>> _resolve_level("debug") == logging.DEBUG
     True
@@ -88,7 +88,7 @@ def configure_logging(level: int | str | None = None) -> None:
         Explicit level (int or name). If ``None``, falls back to the
         ``GGA_LOG_LEVEL`` environment variable, then :data:`DEFAULT_LEVEL`.
 
-    Notes
+    Notes:
     -----
     Child loggers created via :func:`get_logger` propagate to the root logger,
     so configuring here is enough to control verbosity for the whole package.
@@ -121,12 +121,12 @@ def get_logger(name: str | None = None) -> logging.Logger:
         is not already under the ``gga_agent`` hierarchy, it is prefixed with
         ``gga_agent.`` (unless it already starts with ``gga_agent``).
 
-    Returns
+    Returns:
     -------
     logging.Logger
         A logger that propagates to the configured root handler.
 
-    Examples
+    Examples:
     --------
     >>> log = get_logger("obs.frame_adapter")
     >>> log.name

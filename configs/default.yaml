@@ -1,0 +1,29 @@
+# Base configuration.
+# Loaded by gga_agent.utils.config.load_config.
+# Override any field with GGA_<SECTION>_<FIELD> environment variables.
+
+seed: 0
+
+agent:
+  policy: heuristic
+  seed: 0
+  device: cpu
+  max_decision_s: 1.0
+  memory_size: 256
+  reflection_every_n: 8
+
+env:
+  game: off_line
+  minutes: 1.0
+  headless: true
+  viewport_width: 640
+  viewport_height: 480
+  decision_interval_frames: 4
+  fps: 20
+
+eval:
+  games:
+    - off_line
+  repeats: 1
+  output_dir: runs
+  report_format: markdown

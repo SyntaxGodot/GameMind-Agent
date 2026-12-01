@@ -1,3 +1,5 @@
+"""Module docstring."""
+
 from __future__ import annotations
 
 from typing import Any, Protocol, runtime_checkable
@@ -5,7 +7,7 @@ from typing import Any, Protocol, runtime_checkable
 from gga_agent.actions.base import CanonicalAction
 from gga_agent.obs.unified import UnifiedObservation
 
-__all__ = ["Policy", "BasePolicy"]
+__all__ = ["BasePolicy", "Policy"]
 
 
 @runtime_checkable

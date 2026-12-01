@@ -1,3 +1,5 @@
+"""Module docstring."""
+
 from __future__ import annotations
 
 from typing import Any, Protocol, runtime_checkable
@@ -7,8 +9,8 @@ import numpy as np
 __all__ = [
     "ObservationAdapter",
     "decode_jpeg",
-    "normalize_to_unit",
     "ensure_hwc_uint8",
+    "normalize_to_unit",
 ]
 
 
@@ -29,7 +31,7 @@ class ObservationAdapter(Protocol):
         obs:
             The object supplied by the harness (or a synthetic stand-in in tests).
 
-        Returns
+        Returns:
         -------
         Any
             An adapter-specific artefact consumed by a policy.
@@ -49,12 +51,12 @@ def ensure_hwc_uint8(arr: np.ndarray) -> np.ndarray:
     arr:
         Candidate frame array.
 
-    Returns
+    Returns:
     -------
     numpy.ndarray
         The same array, typed as uint8 and shaped ``(H, W, C)``.
 
-    Raises
+    Raises:
     ------
     ValueError
         If the array is not 3-D or the channel dimension is not 1, 3, or 4.
@@ -76,7 +78,7 @@ def normalize_to_unit(arr: np.ndarray) -> np.ndarray:
     arr:
         ``(H, W, C)`` uint8 array.
 
-    Returns
+    Returns:
     -------
     numpy.ndarray
         ``(H, W, C)`` float32 array with values in ``[0, 1]``.
@@ -93,17 +95,17 @@ def decode_jpeg(data: bytes | bytearray | memoryview) -> np.ndarray:
     data:
         Encoded image bytes as supplied by the harness in ``obs.image``.
 
-    Returns
+    Returns:
     -------
     numpy.ndarray
         RGB uint8 array.
 
-    Raises
+    Raises:
     ------
     ValueError
         If the bytes cannot be decoded as an image.
 
-    Notes
+    Notes:
     -----
     Pillow is imported lazily so importing :mod:`gga_agent.obs.base` in a bare
     environment does not require Pillow.

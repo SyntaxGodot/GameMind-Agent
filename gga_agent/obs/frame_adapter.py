@@ -1,3 +1,5 @@
+"""Module docstring."""
+
 from __future__ import annotations
 
 from collections import deque
@@ -101,12 +103,12 @@ class FrameAdapter:
             If ``frames`` is present, all frames are pushed to keep the stack
             dense; otherwise only ``image`` is pushed.
 
-        Returns
+        Returns:
         -------
         numpy.ndarray
             ``(C * stack, H, W)`` float32 in ``[0, 1]``.
 
-        Raises
+        Raises:
         ------
         ValueError
             If ``obs`` has no usable image payload.
@@ -142,5 +144,5 @@ def _resize(frame: np.ndarray, target: tuple[int, int]) -> np.ndarray:
 
     width, height = target
     img = Image.fromarray(frame)
-    img = img.resize((width, height), Image.BILINEAR)
+    img = img.resize((width, height), Image.Resampling.BILINEAR)
     return np.asarray(img, dtype=np.uint8).reshape(height, width, frame.shape[2])

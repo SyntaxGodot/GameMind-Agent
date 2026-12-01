@@ -1,3 +1,5 @@
+"""Module docstring."""
+
 from __future__ import annotations
 
 import time
@@ -8,8 +10,8 @@ from gga_agent.utils.logging import get_logger
 
 __all__ = [
     "DECISION_INTERVAL_FRAMES",
-    "DEFAULT_FPS",
     "DECISION_INTERVAL_S",
+    "DEFAULT_FPS",
     "HARD_DECISION_LIMIT_S",
     "DecisionClock",
 ]
@@ -89,7 +91,7 @@ class DecisionClock:
             Multiplier on :attr:`decision_interval_s`. ``1.0`` means "over cadence",
             ``0.9`` leaves a 10% safety margin.
 
-        Returns
+        Returns:
         -------
         bool
             ``True`` if ``last_decision_s > fraction * decision_interval_s``.

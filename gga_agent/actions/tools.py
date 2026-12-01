@@ -1,14 +1,14 @@
-
+"""Module docstring."""
 
 from __future__ import annotations
 
 from typing import Any, Final, Literal, get_args
 
 __all__ = [
-    "TOOL_NAMES",
-    "ToolName",
-    "TOOL_SCHEMAS",
     "NAMED_KEYS",
+    "TOOL_NAMES",
+    "TOOL_SCHEMAS",
+    "ToolName",
     "is_named_key",
 ]
 
@@ -89,7 +89,7 @@ def is_named_key(key: str) -> bool:
     key:
         Candidate key string.
 
-    Returns
+    Returns:
     -------
     bool
         ``True`` if ``key`` is one of :data:`NAMED_KEYS`.

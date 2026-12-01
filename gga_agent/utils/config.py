@@ -1,23 +1,25 @@
+"""Module docstring."""
 
 from __future__ import annotations
 
 import os
+from collections.abc import Mapping
 from dataclasses import dataclass, field, fields, is_dataclass
 from pathlib import Path
-from typing import Any, Final, Mapping
+from typing import Any, Final
 
 import yaml
 
 from gga_agent.utils.logging import get_logger
 
 __all__ = [
-    "ConfigError",
     "AgentConfig",
+    "AppConfig",
+    "ConfigError",
     "EnvConfig",
     "EvalConfig",
-    "AppConfig",
-    "load_config",
     "apply_env_overrides",
+    "load_config",
 ]
 
 _LOG = get_logger(__name__)
@@ -93,7 +95,9 @@ def _coerce_scalar(value: str) -> Any:
     return value
 
 
-def apply_env_overrides(raw: Mapping[str, Any], environ: Mapping[str, str] | None = None) -> dict[str, Any]:
+def apply_env_overrides(
+    raw: Mapping[str, Any], environ: Mapping[str, str] | None = None
+) -> dict[str, Any]:
     """Apply ``GGA_<SECTION>_<FIELD>`` overrides to a raw config mapping.
 
     Parameters
@@ -103,12 +107,12 @@ def apply_env_overrides(raw: Mapping[str, Any], environ: Mapping[str, str] | Non
     environ:
         Optional environment mapping; defaults to ``os.environ``.
 
-    Returns
+    Returns:
     -------
     dict[str, Any]
         A new mapping with overrides applied. The input is not mutated.
 
-    Examples
+    Examples:
     --------
     >>> apply_env_overrides({"agent": {"policy": "heuristic"}},
     ...                     {"GGA_AGENT_POLICY": "llm"})["agent"]["policy"]
@@ -120,7 +124,7 @@ def apply_env_overrides(raw: Mapping[str, Any], environ: Mapping[str, str] | Non
     for key, value in env.items():
         if not key.startswith(_ENV_PREFIX):
             continue
-        parts = key[len(_ENV_PREFIX):].lower().split("_", 1)
+        parts = key[len(_ENV_PREFIX) :].lower().split("_", 1)
         if len(parts) != 2:
             continue
         section, field_name = parts
@@ -179,17 +183,17 @@ def load_config(path: str | os.PathLike[str] | None = None) -> AppConfig:
         Path to a YAML file. If ``None``, only defaults and environment
         overrides are applied.
 
-    Returns
+    Returns:
     -------
     AppConfig
         A fully validated configuration.
 
-    Raises
+    Raises:
     ------
     ConfigError
         If the file is missing, malformed, or contains unknown keys.
 
-    Examples
+    Examples:
     --------
     >>> cfg = load_config("configs/default.yaml")  # doctest: +SKIP
     >>> cfg.agent.policy  # doctest: +SKIP

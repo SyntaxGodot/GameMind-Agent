@@ -6,8 +6,8 @@ from gga_agent.obs.text_adapter import TextAdapter
 from gga_agent.obs.unified import UnifiedObservation
 
 __all__ = [
-    "ObservationAdapter",
     "FrameAdapter",
+    "ObservationAdapter",
     "TextAdapter",
     "UnifiedObservation",
 ]

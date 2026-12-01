@@ -1,0 +1,29 @@
+# Configuration for the random/scripted heuristic baseline.
+# Inherits from configs/default.yaml conceptually; this file overrides agent
+# fields. Load with:
+#   from gga_agent.utils.config import load_config
+#   cfg = load_config("configs/heuristic_agent.yaml")
+
+seed: 0
+
+agent:
+  policy: heuristic
+  seed: 0
+  max_decision_s: 0.05
+  memory_size: 0
+  reflection_every_n: 0
+  extra:
+    mode: random
+    script: []
+
+env:
+  game: off_line
+  minutes: 1.0
+  headless: true
+
+eval:
+  games:
+    - off_line
+  repeats: 1
+  output_dir: runs/heuristic
+  report_format: markdown

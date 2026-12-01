@@ -1,4 +1,4 @@
-
+"""Module docstring."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ _NEW_GAME_THRESHOLD_S: float = 0.25
 class UnifiedObservation:
     """Policy-facing observation.
 
-    Attributes
+    Attributes:
     ----------
     frame:
         ``(C * stack, H, W)`` float32 in ``[0, 1]``.
@@ -81,7 +81,7 @@ class UnifiedObservationBuilder:
         obs:
             Raw observation from the harness.
 
-        Returns
+        Returns:
         -------
         UnifiedObservation
             Composed observation ready for a policy.

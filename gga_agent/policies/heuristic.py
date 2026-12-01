@@ -1,3 +1,5 @@
+"""Module docstring."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -55,7 +57,7 @@ class HeuristicPolicy(BasePolicy):
         obs:
             Unified observation. Only the viewport size is consulted.
 
-        Returns
+        Returns:
         -------
         CanonicalAction
             A safe action bounded to the viewport.

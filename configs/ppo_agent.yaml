@@ -1,0 +1,28 @@
+# Configuration for the PPO inference baseline.
+# Expects a Stable-Baselines3 .zip checkpoint. If checkpoint is empty or
+# missing, the policy falls back to random actions.
+
+seed: 0
+
+agent:
+  policy: ppo
+  seed: 0
+  device: cpu
+  max_decision_s: 0.2
+  memory_size: 0
+  reflection_every_n: 0
+  extra:
+    checkpoint: "model_weights/ppo_sample.zip"
+    deterministic: true
+
+env:
+  game: off_line
+  minutes: 10.0
+  headless: true
+
+eval:
+  games:
+    - off_line
+  repeats: 3
+  output_dir: runs/ppo
+  report_format: markdown
