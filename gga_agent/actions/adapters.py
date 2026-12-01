@@ -44,18 +44,21 @@ class ActionAdapter:
         -------
         Any
             Harness ``Action`` object (``tool`` + ``params``). Imported lazily
-            from ``gga.protocol`` so the package remains importable without the
-            competition dataset installed.
+            from ``gga.protocol`` when available, falling back to
+            :class:`~gga_agent.env.protocol.HarnessAction` otherwise.
 
         Raises:
         ------
         ValueError
             If ``action`` cannot be expressed as a valid harness action.
         """
-        from gga.protocol import Action
-
         tool, params = self._to_tool_params(action)
-        return Action(tool=tool, params=params)
+        from gga_agent.env.protocol import HarnessAction, import_harness
+
+        protocol = import_harness()
+        if protocol is not None and hasattr(protocol, "Action"):
+            return protocol.Action(tool=tool, params=params)
+        return HarnessAction(tool=tool, params=params)
 
     def to_tool_params(self, action: CanonicalAction) -> tuple[str, dict[str, Any]]:
         """Return ``(tool, params)`` without importing the harness.
@@ -137,7 +140,7 @@ class ActionAdapter:
         if intent == "key_up":
             return "key_up", {"key": self._single_key(action)}
         if intent == "wait":
-            duration = int(action.duration_ms or 200)
+            duration = 200 if action.duration_ms is None else int(action.duration_ms)
             if duration <= 0:
                 raise ValueError(f"wait duration must be positive, got {duration}")
             return "wait", {"duration_ms": duration}
