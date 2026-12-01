@@ -83,4 +83,4 @@ Thumbs.db
 *~
 
 # ---- Docker ----
-.dockerignore
+.dockerignoredataset/
