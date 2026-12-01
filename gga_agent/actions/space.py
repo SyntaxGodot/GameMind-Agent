@@ -97,7 +97,13 @@ class ActionSpace:
         if self.mode == "discrete":
             return self._from_discrete(int(out))
         if self.mode == "continuous":
-            return self._from_continuous(np.asarray(out, dtype=np.float32))
+            if isinstance(out, dict):
+                raise ValueError("continuous mode requires a 4-element vector, got dict")
+            try:
+                vec = np.asarray(out, dtype=np.float32)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"invalid continuous action {out!r}: {exc}") from exc
+            return self._from_continuous(vec)
         if isinstance(out, dict):
             return self._from_structured(out)
         raise ValueError(f"structured mode requires a dict, got {type(out).__name__}")
@@ -141,8 +147,7 @@ class ActionSpace:
     def _from_continuous(self, vec: np.ndarray) -> CanonicalAction:
         if vec.shape != (4,):
             raise ValueError(f"continuous action must have shape (4,), got {vec.shape}")
-        intent_idx = int(np.argmax(vec[:1]))
-        if intent_idx == 0:
+        if float(vec[0]) <= 0.0:
             return CanonicalAction.noop()
         x = int(
             np.clip((vec[1] + 1.0) / 2.0 * (self.viewport_width - 1), 0, self.viewport_width - 1)
