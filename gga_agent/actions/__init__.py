@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from gga_agent.actions.adapters import ActionAdapter
 from gga_agent.actions.base import CanonicalAction
 from gga_agent.actions.space import ActionSpace
