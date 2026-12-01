@@ -15,8 +15,6 @@ from gga_agent.utils.logging import get_logger
 
 _LOG = get_logger(__name__)
 
-_LOG = get_logger(__name__)
-
 __all__ = ["GameEnv"]
 
 ObsType = TypeVar("ObsType")
