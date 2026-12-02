@@ -1,4 +1,4 @@
-# ArcMind-Agent
+# GameMind-Agent
 
 An offline, game-agnostic agent for the Kaggle competition
 [**Generalist Gaming Agent**](https://www.kaggle.com/competitions/generalist-gaming-agent).

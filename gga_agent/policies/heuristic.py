@@ -1,4 +1,4 @@
-"""Module docstring."""
+"""Heuristic and random baselines."""
 
 from __future__ import annotations
 
@@ -14,59 +14,60 @@ from gga_agent.policies.base import BasePolicy
 
 __all__ = ["HeuristicPolicy"]
 
-HeuristicMode = Literal["random", "scripted"]
+HeuristicMode = Literal["random", "scripted", "explorer"]
 
 _SAFE_INTENTS: tuple[str, ...] = ("click", "move", "press_key", "wait", "skip")
 
 
 @dataclass
 class HeuristicPolicy(BasePolicy):
-    """Random or scripted policy.
-
-    Parameters
-    ----------
-    mode:
-        ``"random"`` or ``"scripted"``.
-    seed:
-        Seed for the numpy RNG used in ``"random"`` mode.
-    script:
-        Tuple of canonical actions cycled in ``"scripted"`` mode. Ignored in
-        ``"random"`` mode. If empty, ``"scripted"`` falls back to ``"random"``.
-    """
+    """Random, scripted, or explorer policy."""
 
     mode: HeuristicMode = "random"
     seed: int = 0
     script: tuple[CanonicalAction, ...] = ()
     _rng: np.random.Generator = field(init=False, repr=False)
     _script_idx: int = field(default=0, init=False, repr=False)
+    _step_count: int = field(default=0, init=False, repr=False)
 
     def __post_init__(self) -> None:
         self._rng = np.random.default_rng(self.seed)
         self._script_idx = 0
+        self._step_count = 0
 
     def reset(self) -> None:
         """Reseed the RNG and reset the script cursor for a new game."""
         self._rng = np.random.default_rng(self.seed)
         self._script_idx = 0
+        self._step_count = 0
 
     def act(self, obs: UnifiedObservation) -> CanonicalAction:
-        """Choose an action based on the configured mode.
+        """Choose an action based on the configured mode."""
+        self._step_count += 1
 
-        Parameters
-        ----------
-        obs:
-            Unified observation. Only the viewport size is consulted.
-
-        Returns:
-        -------
-        CanonicalAction
-            A safe action bounded to the viewport.
-        """
         if self.mode == "scripted" and self.script:
             action = self.script[self._script_idx % len(self.script)]
             self._script_idx += 1
             return action
+
+        if self.mode == "explorer":
+            return self._explorer_action()
+
         return self._random_action(obs)
+
+    def _explorer_action(self) -> CanonicalAction:
+        """A simple heuristic: move right, jump often, occasionally click."""
+        # Every 5 steps, jump (press Space)
+        if self._step_count % 5 == 0:
+            return CanonicalAction(intent="press_key", keys=("Space",))
+
+        # Every 20 steps, click somewhere in the middle of the screen
+        if self._step_count % 20 == 0:
+            return CanonicalAction(intent="click", x=320, y=240)
+
+        # Otherwise, hold the Right Arrow key to move
+        # We use duration_ms so it holds the key for 200ms (one decision tick)
+        return CanonicalAction(intent="press_key", keys=("ArrowRight",), duration_ms=250)
 
     def _random_action(self, obs: UnifiedObservation) -> CanonicalAction:
         width, height = self._viewport(obs)

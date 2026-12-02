@@ -10,6 +10,8 @@ jobs:
   test:
     name: Lint, typecheck, test (py${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    # Skip this job on Gitea because there are no runners connected
+    if: github.server_url == 'https://github.com'
     strategy:
       fail-fast: false
       matrix:
