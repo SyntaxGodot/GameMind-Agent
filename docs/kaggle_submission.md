@@ -28,3 +28,4 @@ The competition's data page says the last cell must run:
 ```python
 from kaggle_evaluation.gga.gga_inference_server import GGAInferenceServer
 GGAInferenceServer().run()
+```

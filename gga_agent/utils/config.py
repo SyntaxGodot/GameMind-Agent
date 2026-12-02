@@ -119,7 +119,10 @@ def apply_env_overrides(
     'llm'
     """
     env = environ if environ is not None else os.environ
-    result: dict[str, Any] = {section: dict(body) for section, body in raw.items()}
+    result: dict[str, Any] = {
+        section: dict(body) if isinstance(body, Mapping) else body
+        for section, body in raw.items()
+    }
 
     for key, value in env.items():
         if not key.startswith(_ENV_PREFIX):

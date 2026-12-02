@@ -10,19 +10,19 @@ This document is the single source of truth for that mapping.
 
 From `gga.protocol`, mirrored in `gga_agent/actions/tools.py`:
 
-| Tool         | Params                                              |
-|--------------|-----------------------------------------------------|
-| `click`      | `x: int`, `y: int`, `button?: "left" \| "right" \| "middle"` |
-| `move`       | `x: int`, `y: int`                                  |
-| `drag`       | `x: int`, `y: int`, `end_x: int`, `end_y: int`      |
-| `scroll`     | `x: int`, `y: int`, `dy: int`, `dx?: int`           |
-| `press_key`  | `key: str`, `duration_ms?: int`                     |
-| `hold_keys`  | `keys: list[str]`, `duration_ms?: int`              |
-| `key_down`   | `key: str`                                          |
-| `key_up`     | `key: str`                                          |
-| `wait`       | `duration_ms: int`                                  |
-| `sequence`   | `steps: list[{delay_ms, tool, params}]`, `duration_ms?: int` |
-| `skip`       | none                                                |
+| Tool        | Params                                                       |
+| ----------- | ------------------------------------------------------------ |
+| `click`     | `x: int`, `y: int`, `button?: "left" \| "right" \| "middle"` |
+| `move`      | `x: int`, `y: int`                                           |
+| `drag`      | `x: int`, `y: int`, `end_x: int`, `end_y: int`               |
+| `scroll`    | `x: int`, `y: int`, `dy: int`, `dx?: int`                    |
+| `press_key` | `key: str`, `duration_ms?: int`                              |
+| `hold_keys` | `keys: list[str]`, `duration_ms?: int`                       |
+| `key_down`  | `key: str`                                                   |
+| `key_up`    | `key: str`                                                   |
+| `wait`      | `duration_ms: int`                                           |
+| `sequence`  | `steps: list[{delay_ms, tool, params}]`, `duration_ms?: int` |
+| `skip`      | none                                                         |
 
 Named keys are the printable characters plus the set in
 `gga_agent.actions.tools.NAMED_KEYS` (`ArrowLeft`, `ArrowRight`, `ArrowUp`,
@@ -43,3 +43,4 @@ CanonicalAction(
     steps=(),
     meta={},
 )
+```
