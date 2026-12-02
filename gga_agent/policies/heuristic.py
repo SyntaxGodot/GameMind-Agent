@@ -53,6 +53,9 @@ class HeuristicPolicy(BasePolicy):
         if self.mode == "explorer":
             return self._explorer_action()
             
+        if self.mode == "image":
+            return self._image_action(obs)
+            
         return self._random_action(obs)
 
     def _explorer_action(self) -> CanonicalAction:
@@ -82,6 +85,32 @@ class HeuristicPolicy(BasePolicy):
         x = int(self._rng.integers(0, width))
         y = int(self._rng.integers(0, height))
         return CanonicalAction(intent=intent, x=x, y=y)  # type: ignore[arg-type]
+
+    def _image_action(self, obs: UnifiedObservation) -> CanonicalAction:
+        """A simple vision heuristic: click the brightest spot in the frame."""
+        import numpy as np
+        
+        # obs.frame is a (C*stack, H, W) float tensor in [0, 1]
+        # We just need the most recent frame (the last 3 channels if RGB)
+        if obs.frame.shape[0] >= 3:
+            latest_frame = obs.frame[-3:, :, :]
+        else:
+            latest_frame = obs.frame[-1:, :, :]
+
+        # Convert to (H, W, C)
+        img = np.transpose(latest_frame, (1, 2, 0))
+        
+        # Find the brightest pixel (sum of RGB channels)
+        brightness = np.sum(img, axis=2)
+        y, x = np.unravel_index(np.argmax(brightness), brightness.shape)
+        
+        # Convert back to absolute coordinates based on viewport
+        width, height = self._viewport(obs)
+        actual_x = int((x / img.shape[1]) * width)
+        actual_y = int((y / img.shape[0]) * height)
+        
+        # Click the brightest spot
+        return CanonicalAction(intent="click", x=actual_x, y=actual_y)
 
     @staticmethod
     def _viewport(obs: UnifiedObservation) -> tuple[int, int]:
