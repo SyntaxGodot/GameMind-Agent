@@ -1,4 +1,5 @@
 """Local agent wrapper for the gga.game harness."""
+
 import os
 import sys
 
