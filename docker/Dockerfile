@@ -38,17 +38,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# Install Python dependencies.
-COPY requirements.txt requirements-dev.txt pyproject.toml ./
+# Install Python dependencies first for layer caching.
+COPY requirements.txt requirements-dev.txt ./
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r requirements-dev.txt \
-    && pip install --no-cache-dir -e .
+    && pip install --no-cache-dir playwright==1.60.0
 
 # Install Playwright and Chromium for local sample-game playback.
 RUN playwright install chromium
 
-# Copy the rest of the repository.
+# Copy the rest of the repository and install the package.
 COPY . .
+RUN pip install --no-cache-dir --no-deps -e .
 
 # Run tests by default. Override with `docker run ... <command>`.
 CMD ["pytest", "-q"]
