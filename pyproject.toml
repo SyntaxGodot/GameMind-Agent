@@ -56,7 +56,7 @@ gga-train-ppo = "scripts.train_ppo_sample:main"
 gga-make-agent = "scripts.make_submission_agent:main"
 
 [tool.setuptools]
-packages = ["gga_agent"]
+packages = ["gga_agent", "scripts"]
 
 [tool.setuptools.package-data]
 gga_agent = ["py.typed"]
