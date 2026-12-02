@@ -14,14 +14,14 @@ from gga_agent.policies.base import BasePolicy
 
 __all__ = ["HeuristicPolicy"]
 
-HeuristicMode = Literal["random", "scripted", "explorer"]
+HeuristicMode = Literal["random", "scripted", "explorer", "image"]
 
 _SAFE_INTENTS: tuple[str, ...] = ("click", "move", "press_key", "wait", "skip")
 
 
 @dataclass
 class HeuristicPolicy(BasePolicy):
-    """Random, scripted, or explorer policy."""
+    """Random, scripted, explorer, or image policy."""
 
     mode: HeuristicMode = "random"
     seed: int = 0
@@ -88,8 +88,6 @@ class HeuristicPolicy(BasePolicy):
 
     def _image_action(self, obs: UnifiedObservation) -> CanonicalAction:
         """A simple vision heuristic: click the brightest spot in the frame."""
-        import numpy as np
-
         # obs.frame is a (C*stack, H, W) float tensor in [0, 1]
         # We just need the most recent frame (the last 3 channels if RGB)
         latest_frame = obs.frame[-3:, :, :] if obs.frame.shape[0] >= 3 else obs.frame[-1:, :, :]
