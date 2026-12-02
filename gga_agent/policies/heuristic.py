@@ -92,10 +92,7 @@ class HeuristicPolicy(BasePolicy):
 
         # obs.frame is a (C*stack, H, W) float tensor in [0, 1]
         # We just need the most recent frame (the last 3 channels if RGB)
-        if obs.frame.shape[0] >= 3:
-            latest_frame = obs.frame[-3:, :, :]
-        else:
-            latest_frame = obs.frame[-1:, :, :]
+        latest_frame = obs.frame[-3:, :, :] if obs.frame.shape[0] >= 3 else obs.frame[-1:, :, :]
 
         # Convert to (H, W, C)
         img = np.transpose(latest_frame, (1, 2, 0))
