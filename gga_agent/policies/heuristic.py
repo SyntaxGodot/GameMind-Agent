@@ -44,15 +44,15 @@ class HeuristicPolicy(BasePolicy):
     def act(self, obs: UnifiedObservation) -> CanonicalAction:
         """Choose an action based on the configured mode."""
         self._step_count += 1
-        
+
         if self.mode == "scripted" and self.script:
             action = self.script[self._script_idx % len(self.script)]
             self._script_idx += 1
             return action
-            
+
         if self.mode == "explorer":
             return self._explorer_action()
-            
+
         return self._random_action(obs)
 
     def _explorer_action(self) -> CanonicalAction:
@@ -60,11 +60,11 @@ class HeuristicPolicy(BasePolicy):
         # Every 5 steps, jump (press Space)
         if self._step_count % 5 == 0:
             return CanonicalAction(intent="press_key", keys=("Space",))
-            
+
         # Every 20 steps, click somewhere in the middle of the screen
         if self._step_count % 20 == 0:
             return CanonicalAction(intent="click", x=320, y=240)
-            
+
         # Otherwise, hold the Right Arrow key to move
         # We use duration_ms so it holds the key for 200ms (one decision tick)
         return CanonicalAction(intent="press_key", keys=("ArrowRight",), duration_ms=250)
