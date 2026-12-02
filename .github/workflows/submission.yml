@@ -1,0 +1,32 @@
+name: Kaggle Submission Test
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  bake-agent:
+    name: Test Submission Baker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install -e .
+      - name: Bake Submission Agent
+        run: |
+          # Run the script that generates the agent
+          gga-make-agent --config configs/default.yaml --output ./test_agent.py
+      - name: Verify Agent File
+        run: |
+          # Check if the file was created and contains the correct import
+          test -f ./test_agent.py
+          grep -q "from gga_agent.kaggle.agent_entry import Agent" ./test_agent.py
