@@ -147,13 +147,27 @@ class ActionAdapter:
         if intent == "sequence":
             if not action.steps:
                 raise ValueError("sequence requires at least one step")
-            steps = [
-                {"duration_ms": int(d), "tool": str(t), "params": dict(p)} for d, t, p in action.steps
-            ]
-            params = {"steps": steps}
-            if action.duration_ms is not None:
-                params["duration_ms"] = int(action.duration_ms)
-            return "sequence", params
+            
+            harness_steps = []
+            for delay, tool, params in action.steps:
+                # The harness sequence expects keys/buttons/x/y directly, not a nested 'tool'
+                step_dict = {"duration_ms": int(delay)}
+                
+                if tool == "key_down":
+                    step_dict["keys"] = [params["key"]]
+                elif tool == "key_up":
+                    # The harness uses empty keys or omits it to release
+                    step_dict["keys"] = [] 
+                elif tool == "press_key":
+                    step_dict["keys"] = [params["key"]]
+                elif tool == "click":
+                    step_dict["x"] = int(params["x"])
+                    step_dict["y"] = int(params["y"])
+                # Add other mappings as needed
+                
+                harness_steps.append(step_dict)
+                
+            return "sequence", {"steps": harness_steps}
         raise ValueError(f"unsupported intent {intent!r}")
 
     def _from_tool_params(self, tool: str, params: dict[str, Any]) -> CanonicalAction:

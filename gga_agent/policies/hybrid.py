@@ -113,17 +113,13 @@ class HybridPolicy(BasePolicy):
         
         # Use the sequence tool for smooth movement
         key = "ArrowRight" if actual_x < width // 2 else "ArrowLeft"
+        # We use the canonical format here, the adapter will convert it
         steps = (
             (0, "key_down", {"key": key}),
             (400, "press_key", {"key": "Space"}),
             (800, "key_up", {"key": key}),
         )
-                # We need to map our generic tuples to the harness sequence format
-        harness_steps = tuple(
-            (d, t, p) for d, t, p in steps
-        )
-        # Pass the steps directly into the field, not the meta dict!
-        return CanonicalAction(intent="sequence", steps=harness_steps)
+        return CanonicalAction(intent="sequence", steps=steps)
 
     @staticmethod
     def _viewport(obs: UnifiedObservation) -> tuple[int, int]:
