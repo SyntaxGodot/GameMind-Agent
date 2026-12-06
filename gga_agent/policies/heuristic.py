@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 import numpy as np
-
+from gga_agent.policies.combat_trainer import CombatTrainer
 from gga_agent.actions.base import CanonicalAction
 from gga_agent.actions.tools import NAMED_KEYS
 from gga_agent.obs.unified import UnifiedObservation
@@ -14,14 +14,14 @@ from gga_agent.policies.base import BasePolicy
 
 __all__ = ["HeuristicPolicy"]
 
-HeuristicMode = Literal["random", "scripted", "explorer"]
+HeuristicMode = Literal["random", "scripted", "explorer", "image"]
 
 _SAFE_INTENTS: tuple[str, ...] = ("click", "move", "press_key", "wait", "skip")
 
 
 @dataclass
 class HeuristicPolicy(BasePolicy):
-    """Random, scripted, or explorer policy."""
+    """Random, scripted, explorer, or image policy."""
 
     mode: HeuristicMode = "random"
     seed: int = 0
@@ -53,7 +53,23 @@ class HeuristicPolicy(BasePolicy):
         if self.mode == "explorer":
             return self._explorer_action()
 
+        if self.mode == "image":
+            return self._image_action(obs)
+
         return self._random_action(obs)
+        # If we are in combat, choose the action with the highest weight
+        if self._combat_trainer._battle_active:
+            candidates = [
+                CanonicalAction(intent="click", x=320, y=240), # Attack
+                CanonicalAction(intent="press_key", keys=("Space",)), # Block/Jump
+                CanonicalAction(intent="press_key", keys=("ArrowLeft",)), # Dodge
+            ]
+            # Pick the action with the highest learned weight
+            best_action = max(candidates, key=self._combat_trainer.get_combat_weight)
+            return best_action
+
+        # Otherwise, fallback to explorer or image mode
+        return self._image_action(obs) # or explorer
 
     def _explorer_action(self) -> CanonicalAction:
         """A simple heuristic: move right, jump often, occasionally click."""
@@ -82,6 +98,27 @@ class HeuristicPolicy(BasePolicy):
         x = int(self._rng.integers(0, width))
         y = int(self._rng.integers(0, height))
         return CanonicalAction(intent=intent, x=x, y=y)  # type: ignore[arg-type]
+
+    def _image_action(self, obs: UnifiedObservation) -> CanonicalAction:
+        """A simple vision heuristic: click the brightest spot in the frame."""
+        # obs.frame is a (C*stack, H, W) float tensor in [0, 1]
+        # We just need the most recent frame (the last 3 channels if RGB)
+        latest_frame = obs.frame[-3:, :, :] if obs.frame.shape[0] >= 3 else obs.frame[-1:, :, :]
+
+        # Convert to (H, W, C)
+        img = np.transpose(latest_frame, (1, 2, 0))
+
+        # Find the brightest pixel (sum of RGB channels)
+        brightness = np.sum(img, axis=2)
+        y, x = np.unravel_index(np.argmax(brightness), brightness.shape)
+
+        # Convert back to absolute coordinates based on viewport
+        width, height = self._viewport(obs)
+        actual_x = int((x / img.shape[1]) * width)
+        actual_y = int((y / img.shape[0]) * height)
+
+        # Click the brightest spot
+        return CanonicalAction(intent="click", x=actual_x, y=actual_y)
 
     @staticmethod
     def _viewport(obs: UnifiedObservation) -> tuple[int, int]:

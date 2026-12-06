@@ -34,6 +34,8 @@ policies and a competition-ready submission notebook.
 ---
 
 ## Repository layout
+
+```text
 gga_agent/
 obs/ Observation adapters: frames, text, unified observation
 actions/ Canonical action, tool mirror, action space, adapter
@@ -47,7 +49,7 @@ scripts/ Training and evaluation CLIs
 notebooks/ Kaggle submission notebook
 tests/ Pytest suite
 .github/ CI workflow and issue/PR templates
-
+```
 
 ---
 
@@ -60,9 +62,11 @@ python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 pip install -e .
-
+```
 
 For local sample-game playback (requires the competition dataset):
 
+```bash
 pip install -e ".[env]"
 playwright install chromium
+```
