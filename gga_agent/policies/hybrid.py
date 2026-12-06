@@ -118,11 +118,12 @@ class HybridPolicy(BasePolicy):
             (400, "press_key", {"key": "Space"}),
             (800, "key_up", {"key": key}),
         )
-        # We need to map our generic tuples to the harness sequence format
-        harness_steps = [
-            {"duration_ms": d, "tool": t, "params": p} for d, t, p in steps
-        ]
-        return CanonicalAction(intent="sequence", meta={"steps": harness_steps})
+                # We need to map our generic tuples to the harness sequence format
+        harness_steps = tuple(
+            (d, t, p) for d, t, p in steps
+        )
+        # Pass the steps directly into the field, not the meta dict!
+        return CanonicalAction(intent="sequence", steps=harness_steps)
 
     @staticmethod
     def _viewport(obs: UnifiedObservation) -> tuple[int, int]:
