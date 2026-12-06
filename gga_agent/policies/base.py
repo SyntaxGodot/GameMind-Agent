@@ -46,5 +46,6 @@ class BasePolicy:
         """Return a no-op action by default; subclasses must override."""
         raise NotImplementedError(f"{type(self).__name__} must implement act()")
 
-    def observe_outcome(self, obs: UnifiedObservation) -> None:
-        """No-op by default."""
+    def observe_outcome(self, obs: UnifiedObservation, score: float = 0.0) -> None:
+        """No-op by default. Override to learn from score changes."""
+        pass
