@@ -125,12 +125,22 @@ class FrameAdapter:
         return self._buffer.as_array()
 
     def _prepare(self, raw: Any) -> np.ndarray:
+        # 1. Handle tuples (when the harness sends a sequence of frames)
+        if isinstance(raw, tuple):
+            # Just grab the most recent frame in the tuple
+            raw = raw[-1] if raw else b""
+
+        # 2. Handle numpy arrays
         if isinstance(raw, np.ndarray):
             frame = ensure_hwc_uint8(raw)
+            
+        # 3. Handle JPEG bytes
         elif isinstance(raw, (bytes, bytearray, memoryview)):
             frame = decode_jpeg(raw)
+            
         else:
             raise ValueError(f"unsupported frame type {type(raw).__name__}")
+            
         if self.grayscale and frame.shape[2] == 3:
             gray = frame.astype(np.float32).mean(axis=2, keepdims=True)
             frame = gray.astype(np.uint8)
