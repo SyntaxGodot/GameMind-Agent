@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 import numpy as np
-
+from gga_agent.policies.combat_trainer import CombatTrainer
 from gga_agent.actions.base import CanonicalAction
 from gga_agent.actions.tools import NAMED_KEYS
 from gga_agent.obs.unified import UnifiedObservation
@@ -57,6 +57,19 @@ class HeuristicPolicy(BasePolicy):
             return self._image_action(obs)
 
         return self._random_action(obs)
+        # If we are in combat, choose the action with the highest weight
+        if self._combat_trainer._battle_active:
+            candidates = [
+                CanonicalAction(intent="click", x=320, y=240), # Attack
+                CanonicalAction(intent="press_key", keys=("Space",)), # Block/Jump
+                CanonicalAction(intent="press_key", keys=("ArrowLeft",)), # Dodge
+            ]
+            # Pick the action with the highest learned weight
+            best_action = max(candidates, key=self._combat_trainer.get_combat_weight)
+            return best_action
+
+        # Otherwise, fallback to explorer or image mode
+        return self._image_action(obs) # or explorer
 
     def _explorer_action(self) -> CanonicalAction:
         """A simple heuristic: move right, jump often, occasionally click."""
