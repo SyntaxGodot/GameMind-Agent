@@ -1,3 +1,13 @@
+"""The ``Agent`` class written to ``/kaggle/working/agent.py``.
+
+The Kaggle inference server instantiates this class once before game 1, then
+calls ``step(obs, tools)`` at every decision point. It must:
+
+* be constructible without any arguments,
+* return an action within 90 s (hard limit) per decision,
+* handle all 32 games without crashing.
+"""
+
 from __future__ import annotations
 
 from typing import Any
@@ -81,36 +91,45 @@ class Agent:
         del tools
         self._clock.start_decision()
 
+        # Detect a new game (elapsed time resets to 0)
         if getattr(obs, "elapsed_s", 1.0) < 0.25:
             self.reset()
 
         unified = self._builder.build(obs)
         self._update_viewport(unified.brief.viewport)
 
+        # 1. Ask the policy for an action
         try:
             canonical: CanonicalAction = self._policy.act(unified)
         except Exception as exc:
             _LOG.warning("policy act failed (%s); using skip", exc)
             canonical = CanonicalAction.noop()
 
+        # 2. Convert to the harness wire format
         try:
             action = self._adapter.to_harness(canonical)
         except Exception as exc:
             _LOG.warning("adapter failed (%s); using skip", exc)
             action = self._adapter.to_harness(CanonicalAction.noop())
 
+        # 3. Extract score and pass it to the policy for online learning
         try:
-            self._policy.observe_outcome(unified)
+            # Safely try to extract the score (games that don't have one default to 0.0)
+            score = float(unified.brief.raw.get("score", 0.0))
+            self._policy.observe_outcome(unified, score)
         except Exception as exc:
             _LOG.debug("policy observe_outcome failed: %s", exc)
 
+        # 4. Log timing metrics
         elapsed = self._clock.end_decision()
         if self._clock.decision_over_budget(2.0):
             _LOG.warning("decision %d took %.3fs (beyond cadence)", self._clock.decisions, elapsed)
 
+        # 5. Return the final action (MUST be at the end)
         return action
 
     def _update_viewport(self, viewport: tuple[int, int] | None) -> None:
+        """Update the action adapter if the game viewport changes."""
         if viewport is None or viewport == self._viewport:
             return
         self._viewport = viewport

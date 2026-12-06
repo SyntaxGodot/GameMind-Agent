@@ -13,5 +13,5 @@ class Agent(BaseAgent):
     """Wrapper that inherits from our main Agent implementation."""
 
     def __init__(self) -> None:
-        # Change this to "explorer" or "image"
-        super().__init__(policy="heuristic", policy_kwargs={"mode": "image"})
+        # Set use_vlm=False if you don't have a GPU locally
+        super().__init__(policy="hybrid", policy_kwargs={"use_vlm": False})

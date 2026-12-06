@@ -124,12 +124,11 @@ class LLMPolicy(BasePolicy):
         action = self._decode(raw)
         return self._finalise(obs, action, refused=False)
 
-    def observe_outcome(self, obs: UnifiedObservation) -> None:
+    def observe_outcome(self, obs: UnifiedObservation, score: float = 0.0) -> None:
         """Record the outcome and run reflection when scheduled."""
         refused = bool(obs.feedback.refused)
         self._reflection.record(refused=refused)
         self._reflection.maybe_reflect()
-
     def _finalise(
         self,
         obs: UnifiedObservation,

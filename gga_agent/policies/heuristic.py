@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 import numpy as np
-
+from gga_agent.policies.combat_trainer import CombatTrainer
 from gga_agent.actions.base import CanonicalAction
 from gga_agent.actions.tools import NAMED_KEYS
 from gga_agent.obs.unified import UnifiedObservation
@@ -57,20 +57,29 @@ class HeuristicPolicy(BasePolicy):
             return self._image_action(obs)
 
         return self._random_action(obs)
+        # If we are in combat, choose the action with the highest weight
+        if self._combat_trainer._battle_active:
+            candidates = [
+                CanonicalAction(intent="click", x=320, y=240), # Attack
+                CanonicalAction(intent="press_key", keys=("Space",)), # Block/Jump
+                CanonicalAction(intent="press_key", keys=("ArrowLeft",)), # Dodge
+            ]
+            # Pick the action with the highest learned weight
+            best_action = max(candidates, key=self._combat_trainer.get_combat_weight)
+            return best_action
+
+        # Otherwise, fallback to explorer or image mode
+        return self._image_action(obs) # or explorer
 
     def _explorer_action(self) -> CanonicalAction:
-        """A simple heuristic: move right, jump often, occasionally click."""
-        # Every 5 steps, jump (press Space)
-        if self._step_count % 5 == 0:
-            return CanonicalAction(intent="press_key", keys=("Space",))
-
-        # Every 20 steps, click somewhere in the middle of the screen
-        if self._step_count % 20 == 0:
-            return CanonicalAction(intent="click", x=320, y=240)
-
-        # Otherwise, hold the Right Arrow key to move
-        # We use duration_ms so it holds the key for 200ms (one decision tick)
-        return CanonicalAction(intent="press_key", keys=("ArrowRight",), duration_ms=250)
+        """Use the sequence tool to hold a key for 1 second while thinking."""
+        # This tells the game: "Hold Right Arrow for 1000ms"
+        steps = (
+            (0, "key_down", {"key": "ArrowRight"}),
+            (800, "press_key", {"key": "Space"}), # Jump mid-run
+            (1000, "key_up", {"key": "ArrowRight"}),
+        )
+        return CanonicalAction(intent="sequence", steps=steps)
 
     def _random_action(self, obs: UnifiedObservation) -> CanonicalAction:
         width, height = self._viewport(obs)
@@ -106,7 +115,32 @@ class HeuristicPolicy(BasePolicy):
 
         # Click the brightest spot
         return CanonicalAction(intent="click", x=actual_x, y=actual_y)
-
+    def _tracking_action(self, obs: UnifiedObservation) -> CanonicalAction:
+        """Track the most distinct object (the player) and move towards the center."""
+        import numpy as np
+        
+        # Get latest frame (H, W, C)
+        latest_frame = obs.frame[-3:, :, :] if obs.frame.shape[0] >= 3 else obs.frame[-1:, :, :]
+        img = np.transpose(latest_frame, (1, 2, 0))
+        
+        # Calculate color variance to find the most distinct object
+        # (Backgrounds are usually uniform, players are colorful)
+        pixels = img.reshape(-1, 3)
+        mean_color = np.mean(pixels, axis=0)
+        distances = np.linalg.norm(pixels - mean_color, axis=1)
+        
+        # Find the pixel furthest from the background average
+        player_idx = np.argmax(distances)
+        y, x = np.unravel_index(player_idx, img.shape[:2])
+        
+        width, height = self._viewport(obs)
+        actual_x = int((x / img.shape[1]) * width)
+        
+        # If player is on the left, move right. If on the right, move left.
+        if actual_x < width // 2:
+            return CanonicalAction(intent="press_key", keys=("ArrowRight",))
+        else:
+            return CanonicalAction(intent="press_key", keys=("ArrowLeft",))
     @staticmethod
     def _viewport(obs: UnifiedObservation) -> tuple[int, int]:
         if obs.brief.viewport is not None:
