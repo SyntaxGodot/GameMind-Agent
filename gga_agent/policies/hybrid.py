@@ -111,14 +111,18 @@ class HybridPolicy(BasePolicy):
         width, _ = self._viewport(obs)
         actual_x = int((x / img.shape[1]) * width)
         
-        # Use the sequence tool for smooth movement (hold key for 800ms, then jump)
+        # Use the sequence tool for smooth movement
         key = "ArrowRight" if actual_x < width // 2 else "ArrowLeft"
         steps = (
             (0, "key_down", {"key": key}),
             (400, "press_key", {"key": "Space"}),
             (800, "key_up", {"key": key}),
         )
-        return CanonicalAction(intent="sequence", steps=steps)
+        # We need to map our generic tuples to the harness sequence format
+        harness_steps = [
+            {"duration_ms": d, "tool": t, "params": p} for d, t, p in steps
+        ]
+        return CanonicalAction(intent="sequence", meta={"steps": harness_steps})
 
     @staticmethod
     def _viewport(obs: UnifiedObservation) -> tuple[int, int]:

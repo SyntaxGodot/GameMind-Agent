@@ -148,7 +148,7 @@ class ActionAdapter:
             if not action.steps:
                 raise ValueError("sequence requires at least one step")
             steps = [
-                {"delay_ms": int(d), "tool": str(t), "params": dict(p)} for d, t, p in action.steps
+                {"duration_ms": int(d), "tool": str(t), "params": dict(p)} for d, t, p in action.steps
             ]
             params = {"steps": steps}
             if action.duration_ms is not None:
@@ -194,7 +194,7 @@ class ActionAdapter:
             return CanonicalAction(intent="wait", duration_ms=int(params.get("duration_ms", 200)))
         if tool == "sequence":
             steps = tuple(
-                (int(s.get("delay_ms", 0)), str(s.get("tool", "skip")), dict(s.get("params", {})))
+                (int(s.get("duration_ms", 0)), str(s.get("tool", "skip")), dict(s.get("params", {})))
                 for s in params.get("steps", [])
             )
             duration = params.get("duration_ms")
