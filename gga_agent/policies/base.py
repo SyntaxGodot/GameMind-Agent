@@ -22,7 +22,7 @@ class Policy(Protocol):
         """Choose an action for the given observation."""
         ...
 
-    def observe_outcome(self, obs: UnifiedObservation) -> None:
+    def observe_outcome(self, obs: UnifiedObservation, score: float = 0.0) -> None:
         """Optional hook called after the action has been applied."""
         ...
 
