@@ -8,8 +8,9 @@ post-battle reflections into memory.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from collections import deque
+from dataclasses import dataclass, field
+
 import numpy as np
 
 from gga_agent.actions.base import CanonicalAction
@@ -32,7 +33,9 @@ class CombatTrainer:
     _last_score: float = 0.0
     _battle_active: bool = False
 
-    def observe(self, obs: UnifiedObservation, action: CanonicalAction, current_score: float) -> None:
+    def observe(
+        self, obs: UnifiedObservation, action: CanonicalAction, current_score: float
+    ) -> None:
         """Record an action and detect combat state changes.
 
         Parameters
@@ -59,7 +62,7 @@ class CombatTrainer:
         """Update action weights based on the reward (score delta)."""
         key = f"{action.intent}:{action.keys}"
         current_weight = self._action_weights.get(key, 1.0)
-        
+
         # Q-learning style update (simplified)
         new_weight = current_weight + self.learning_rate * reward
         # Clamp weights to avoid runaway behavior

@@ -129,6 +129,7 @@ class LLMPolicy(BasePolicy):
         refused = bool(obs.feedback.refused)
         self._reflection.record(refused=refused)
         self._reflection.maybe_reflect()
+
     def _finalise(
         self,
         obs: UnifiedObservation,

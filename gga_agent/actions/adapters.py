@@ -117,7 +117,10 @@ class ActionAdapter:
             x, y = self._point(action)
             ex = self._bound(action.end_x, self.viewport_width)
             ey = self._bound(action.end_y, self.viewport_height)
-            return "drag", {"x": x, "y": y, "end_x": ex, "end_y": ey}
+            button = str(action.meta.get("button", _DEFAULT_BUTTON))
+            if button not in _BUTTONS:
+                button = _DEFAULT_BUTTON
+            return "drag", {"x": x, "y": y, "x2": ex, "y2": ey, "button": button}
         if intent == "scroll":
             x, y = self._point(action)
             dy = int(action.meta.get("dy", 1))
@@ -127,14 +130,13 @@ class ActionAdapter:
             key = self._single_key(action)
             params: dict[str, Any] = {"key": key}
             if action.duration_ms is not None:
-                params["duration_ms"] = int(action.duration_ms)
+                params["hold_ms"] = max(1, min(10_000, int(action.duration_ms)))
             return "press_key", params
         if intent == "hold_keys":
             keys = self._keys(action)
-            params = {"keys": list(keys)}
-            if action.duration_ms is not None:
-                params["duration_ms"] = int(action.duration_ms)
-            return "hold_keys", params
+            duration = 200 if action.duration_ms is None else int(action.duration_ms)
+            duration = max(1, min(10_000, duration))
+            return "hold_keys", {"keys": list(keys), "duration_ms": duration}
         if intent == "key_down":
             return "key_down", {"key": self._single_key(action)}
         if intent == "key_up":
@@ -143,30 +145,34 @@ class ActionAdapter:
             duration = 200 if action.duration_ms is None else int(action.duration_ms)
             if duration <= 0:
                 raise ValueError(f"wait duration must be positive, got {duration}")
-            return "wait", {"duration_ms": duration}
+            return "wait", {"duration_ms": min(10_000, duration)}
         if intent == "sequence":
             if not action.steps:
                 raise ValueError("sequence requires at least one step")
-            
-            harness_steps = []
-            for delay, tool, params in action.steps:
+
+            harness_steps: list[dict[str, Any]] = []
+            for delay, tool, step_params in action.steps:
                 # The harness sequence expects keys/buttons/x/y directly, not a nested 'tool'
-                step_dict = {"duration_ms": int(delay)}
-                
-                if tool == "key_down":
-                    step_dict["keys"] = [params["key"]]
+                step_dict: dict[str, Any] = {"duration_ms": max(0, min(10_000, int(delay)))}
+
+                if tool in {"key_down", "press_key"}:
+                    step_dict["keys"] = [str(step_params["key"])]
+                elif tool == "hold_keys":
+                    step_dict["keys"] = [str(k) for k in step_params.get("keys", [])]
                 elif tool == "key_up":
-                    # The harness uses empty keys or omits it to release
-                    step_dict["keys"] = [] 
-                elif tool == "press_key":
-                    step_dict["keys"] = [params["key"]]
+                    # Omitting or emptying keys releases previously held keys in sequence
+                    step_dict["keys"] = []
                 elif tool == "click":
-                    step_dict["x"] = int(params["x"])
-                    step_dict["y"] = int(params["y"])
-                # Add other mappings as needed
-                
+                    step_dict["x"] = self._bound(int(step_params["x"]), self.viewport_width)
+                    step_dict["y"] = self._bound(int(step_params["y"]), self.viewport_height)
+                    btn = str(step_params.get("button", _DEFAULT_BUTTON))
+                    step_dict["buttons"] = [btn if btn in _BUTTONS else _DEFAULT_BUTTON]
+                elif tool == "move":
+                    step_dict["x"] = self._bound(int(step_params["x"]), self.viewport_width)
+                    step_dict["y"] = self._bound(int(step_params["y"]), self.viewport_height)
+
                 harness_steps.append(step_dict)
-                
+
             return "sequence", {"steps": harness_steps}
         raise ValueError(f"unsupported intent {intent!r}")
 
@@ -177,8 +183,10 @@ class ActionAdapter:
             x = self._bound(int(params.get("x", 0)), self.viewport_width)
             y = self._bound(int(params.get("y", 0)), self.viewport_height)
             if tool == "drag":
-                ex = self._bound(int(params.get("end_x", x)), self.viewport_width)
-                ey = self._bound(int(params.get("end_y", y)), self.viewport_height)
+                raw_x2 = params.get("x2", params.get("end_x", x))
+                raw_y2 = params.get("y2", params.get("end_y", y))
+                ex = self._bound(int(raw_x2), self.viewport_width)
+                ey = self._bound(int(raw_y2), self.viewport_height)
                 return CanonicalAction(intent="drag", x=x, y=y, end_x=ex, end_y=ey)
             if tool == "scroll":
                 return CanonicalAction(
@@ -190,7 +198,7 @@ class ActionAdapter:
             return CanonicalAction(intent=tool, x=x, y=y)  # type: ignore[arg-type]
         if tool in {"press_key", "key_down", "key_up"}:
             key = str(params.get("key", NAMED_KEYS[0]))
-            duration = params.get("duration_ms")
+            duration = params.get("hold_ms", params.get("duration_ms"))
             return CanonicalAction(
                 intent=tool,  # type: ignore[arg-type]
                 keys=(key,),
@@ -208,7 +216,11 @@ class ActionAdapter:
             return CanonicalAction(intent="wait", duration_ms=int(params.get("duration_ms", 200)))
         if tool == "sequence":
             steps = tuple(
-                (int(s.get("duration_ms", 0)), str(s.get("tool", "skip")), dict(s.get("params", {})))
+                (
+                    int(s.get("duration_ms", 0)),
+                    str(s.get("tool", "skip")),
+                    dict(s.get("params", {})),
+                )
                 for s in params.get("steps", [])
             )
             duration = params.get("duration_ms")

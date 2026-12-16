@@ -120,8 +120,7 @@ def apply_env_overrides(
     """
     env = environ if environ is not None else os.environ
     result: dict[str, Any] = {
-        section: dict(body) if isinstance(body, Mapping) else body
-        for section, body in raw.items()
+        section: dict(body) if isinstance(body, Mapping) else body for section, body in raw.items()
     }
 
     for key, value in env.items():

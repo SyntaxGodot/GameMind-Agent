@@ -133,14 +133,14 @@ class FrameAdapter:
         # 2. Handle numpy arrays
         if isinstance(raw, np.ndarray):
             frame = ensure_hwc_uint8(raw)
-            
+
         # 3. Handle JPEG bytes
         elif isinstance(raw, (bytes, bytearray, memoryview)):
             frame = decode_jpeg(raw)
-            
+
         else:
             raise ValueError(f"unsupported frame type {type(raw).__name__}")
-            
+
         if self.grayscale and frame.shape[2] == 3:
             gray = frame.astype(np.float32).mean(axis=2, keepdims=True)
             frame = gray.astype(np.uint8)

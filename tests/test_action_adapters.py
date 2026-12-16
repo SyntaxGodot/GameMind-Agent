@@ -45,7 +45,8 @@ def test_drag_ok(adapter: ActionAdapter) -> None:
         CanonicalAction(intent="drag", x=10, y=10, end_x=100, end_y=100)
     )
     assert tool == "drag"
-    assert params["end_x"] == 100
+    assert params["x2"] == 100
+    assert params["y2"] == 100
 
 
 def test_press_key(adapter: ActionAdapter) -> None:

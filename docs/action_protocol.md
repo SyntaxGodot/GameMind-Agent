@@ -14,9 +14,9 @@ From `gga.protocol`, mirrored in `gga_agent/actions/tools.py`:
 | ----------- | ------------------------------------------------------------ |
 | `click`     | `x: int`, `y: int`, `button?: "left" \| "right" \| "middle"` |
 | `move`      | `x: int`, `y: int`                                           |
-| `drag`      | `x: int`, `y: int`, `end_x: int`, `end_y: int`               |
-| `scroll`    | `x: int`, `y: int`, `dy: int`, `dx?: int`                    |
-| `press_key` | `key: str`, `duration_ms?: int`                              |
+| `drag`      | `x: int`, `y: int`, `x2: int`, `y2: int`, `button?: "left" \| "right" \| "middle"` |
+| `scroll`    | `x: int`, `y: int`, `dy: int`, `dx?: int`                                          |
+| `press_key` | `key: str`, `hold_ms?: int`                                                        |
 | `hold_keys` | `keys: list[str]`, `duration_ms?: int`                       |
 | `key_down`  | `key: str`                                                   |
 | `key_up`    | `key: str`                                                   |

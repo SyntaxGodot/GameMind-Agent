@@ -6,7 +6,6 @@ Combines visual tracking, sequence execution, VLM reasoning, and online combat t
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
 
 import numpy as np
 
@@ -42,20 +41,21 @@ class HybridPolicy(BasePolicy):
                 self._vlm = None
 
     def reset(self) -> None:
+        """Reset step counter and combat trainer state for a new game."""
         self._step_count = 0
+        self._last_action = None
         self._combat_trainer.reset()
 
     def act(self, obs: UnifiedObservation) -> CanonicalAction:
+        """Select an action using combat weights, optional VLM, or visual tracking."""
         self._step_count += 1
 
         # 1. If in combat, use trained weights
         if self._combat_trainer._battle_active:
-            action = self._combat_action()
-        
+            action = self._combat_action(obs)
         # 2. Every 10 steps, ask the VLM for a high-level plan
         elif self._vlm is not None and self._step_count % 10 == 0:
             action = self._vlm_action(obs)
-            
         # 3. Otherwise, use smooth visual tracking
         else:
             action = self._tracking_sequence(obs)
@@ -64,34 +64,43 @@ class HybridPolicy(BasePolicy):
         return action
 
     def observe_outcome(self, obs: UnifiedObservation, score: float = 0.0) -> None:
+        """Forward the last action and current score to the combat trainer."""
         if self._last_action is not None:
             self._combat_trainer.observe(obs, self._last_action, score)
 
-    def _combat_action(self) -> CanonicalAction:
+    def _combat_action(self, obs: UnifiedObservation) -> CanonicalAction:
         """Use the highest weighted action from the CombatTrainer."""
+        width, height = self._viewport(obs)
         candidates = [
-            CanonicalAction(intent="click", x=320, y=240),     # Attack
-            CanonicalAction(intent="press_key", keys=("Space",)), # Block/Jump
-            CanonicalAction(intent="press_key", keys=("ArrowLeft",)), # Dodge
+            CanonicalAction(intent="click", x=width // 2, y=height // 2),  # Attack
+            CanonicalAction(intent="press_key", keys=("Space",)),  # Block/Jump
+            CanonicalAction(intent="press_key", keys=("ArrowLeft",)),  # Dodge
         ]
         return max(candidates, key=self._combat_trainer.get_combat_weight)
 
     def _vlm_action(self, obs: UnifiedObservation) -> CanonicalAction:
         """Use the VLM to generate a rich action."""
+        if self._vlm is None:
+            return self._tracking_sequence(obs)
         prompt = (
             f"You are playing a game. {obs.prompt}\n"
             "What is the best tool and parameters to use next?"
         )
-        raw = self._vlm.decide(prompt, obs.brief.raw.get("image_bytes"))
-        
-        # Convert the VLM dict to a CanonicalAction
+        latest_frame = obs.frame[-3:, :, :] if obs.frame.shape[0] >= 3 else obs.frame[-1:, :, :]
+        raw = self._vlm.decide(prompt, latest_frame)
+
         try:
             tool = raw.get("tool", "skip")
-            params = raw.get("params", {})
+            params = raw.get("params", {}) or {}
+            width, height = self._viewport(obs)
             if tool == "click":
-                return CanonicalAction(intent="click", x=int(params.get("x", 320)), y=int(params.get("y", 240)))
-            elif tool == "press_key":
-                return CanonicalAction(intent="press_key", keys=(params.get("key", "Space"),))
+                return CanonicalAction(
+                    intent="click",
+                    x=int(params.get("x", width // 2)),
+                    y=int(params.get("y", height // 2)),
+                )
+            if tool == "press_key":
+                return CanonicalAction(intent="press_key", keys=(str(params.get("key", "Space")),))
         except Exception:
             pass
         return CanonicalAction.noop()
@@ -100,24 +109,22 @@ class HybridPolicy(BasePolicy):
         """Smooth movement using sequences and visual tracking."""
         latest_frame = obs.frame[-3:, :, :] if obs.frame.shape[0] >= 3 else obs.frame[-1:, :, :]
         img = np.transpose(latest_frame, (1, 2, 0))
-        
+
         # Color variance tracking
-        pixels = img.reshape(-1, 3)
+        pixels = img.reshape(-1, img.shape[2])
         mean_color = np.mean(pixels, axis=0)
         distances = np.linalg.norm(pixels - mean_color, axis=1)
         player_idx = np.argmax(distances)
-        y, x = np.unravel_index(player_idx, img.shape[:2])
-        
-        width, _ = self._viewport(obs)
+        _y, x = np.unravel_index(player_idx, img.shape[:2])
+
+        width, _height = self._viewport(obs)
         actual_x = int((x / img.shape[1]) * width)
-        
-        # Use the sequence tool for smooth movement
+
         key = "ArrowRight" if actual_x < width // 2 else "ArrowLeft"
-        # We use the canonical format here, the adapter will convert it
         steps = (
-            (0, "key_down", {"key": key}),
-            (400, "press_key", {"key": "Space"}),
-            (800, "key_up", {"key": key}),
+            (400, "hold_keys", {"keys": [key]}),
+            (200, "hold_keys", {"keys": [key, "Space"]}),
+            (0, "key_up", {"key": key}),
         )
         return CanonicalAction(intent="sequence", steps=steps)
 

@@ -64,6 +64,7 @@ class Agent:
         self._adapter = ActionAdapter(viewport_width=viewport[0], viewport_height=viewport[1])
         self._clock = DecisionClock()
         self._viewport = viewport
+        self._last_elapsed = float("inf")
         _LOG.info("Agent initialized with policy=%s", policy)
 
     def reset(self) -> None:
@@ -71,6 +72,7 @@ class Agent:
         self._builder.reset()
         self._policy.reset()
         self._clock.reset_episode()
+        self._last_elapsed = float("inf")
 
     def step(self, obs: Any, tools: list[Any]) -> Any:
         """Return the next harness action.
@@ -91,9 +93,12 @@ class Agent:
         del tools
         self._clock.start_decision()
 
-        # Detect a new game (elapsed time resets to 0)
-        if getattr(obs, "elapsed_s", 1.0) < 0.25:
+        # Detect a new game (elapsed_s drops back, or restarts at same time with empty last_action)
+        elapsed_s = float(getattr(obs, "elapsed_s", 0.0) or 0.0)
+        last_action = getattr(obs, "last_action", None)
+        if elapsed_s < self._last_elapsed or (elapsed_s == self._last_elapsed and not last_action):
             self.reset()
+        self._last_elapsed = elapsed_s
 
         unified = self._builder.build(obs)
         self._update_viewport(unified.brief.viewport)
@@ -114,8 +119,8 @@ class Agent:
 
         # 3. Extract score and pass it to the policy for online learning
         try:
-            # Safely try to extract the score (games that don't have one default to 0.0)
-            score = float(unified.brief.raw.get("score", 0.0))
+            raw_score = unified.brief.raw.get("score")
+            score = float(raw_score) if isinstance(raw_score, (int, float)) else 0.0
             self._policy.observe_outcome(unified, score)
         except Exception as exc:
             _LOG.debug("policy observe_outcome failed: %s", exc)
