@@ -7,7 +7,9 @@ from gga_agent.actions.base import CanonicalAction
 from gga_agent.obs.frame_adapter import FrameAdapter
 from gga_agent.obs.text_adapter import TextAdapter
 from gga_agent.obs.unified import UnifiedObservationBuilder
+from gga_agent.policies.combat_trainer import CombatTrainer
 from gga_agent.policies.heuristic import HeuristicPolicy
+from gga_agent.policies.hybrid import HybridPolicy
 from gga_agent.policies.llm_agent import LLMPolicy, OfflineBackend
 from gga_agent.policies.memory import EpisodicMemory, ReflectiveMemory
 from gga_agent.policies.ppo import PPOPolicy
@@ -124,3 +126,31 @@ def test_reflection_loop() -> None:
     notes = loop.maybe_reflect()
     assert notes == ["note-a", "note-b"]
     assert calls["n"] == 1
+
+
+def test_hybrid_policy_openers_and_combat(unified_obs) -> None:
+    policy = HybridPolicy(use_vlm=False)
+    policy.reset()
+    a1 = policy.act(unified_obs)
+    a2 = policy.act(unified_obs)
+    a3 = policy.act(unified_obs)
+    assert a1.keys == ("Space",)
+    assert a2.keys == ("Enter",)
+    assert a3.intent == "click"
+
+    a4 = policy.act(unified_obs)
+    assert a4.intent == "sequence"
+    policy.observe_outcome(unified_obs, score=10.0)
+    assert policy._combat_trainer._battle_active is True
+    a5 = policy.act(unified_obs)
+    assert isinstance(a5, CanonicalAction)
+
+
+def test_combat_trainer_updates_weights(unified_obs) -> None:
+    trainer = CombatTrainer()
+    action = CanonicalAction(intent="click", x=10, y=20)
+    before = trainer.get_combat_weight(action)
+    trainer.observe(unified_obs, action, current_score=5.0)
+    after = trainer.get_combat_weight(action)
+    assert trainer._battle_active is True
+    assert after > before

@@ -33,8 +33,10 @@ class LLaVABackend:
             local_files_only = bool(
                 os.environ.get("KAGGLE_IS_COMPETITION_RERUN") or os.environ.get("HF_HUB_OFFLINE")
             )
-        self.processor = AutoProcessor.from_pretrained(model_id, local_files_only=local_files_only)
-        self.model = AutoModelForVision2Seq.from_pretrained(
+        processor_cls: Any = AutoProcessor
+        model_cls: Any = AutoModelForVision2Seq
+        self.processor = processor_cls.from_pretrained(model_id, local_files_only=local_files_only)
+        self.model = model_cls.from_pretrained(
             model_id,
             torch_dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
             device_map="auto" if torch.cuda.is_available() else None,

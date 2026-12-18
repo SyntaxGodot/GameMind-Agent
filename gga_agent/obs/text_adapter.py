@@ -163,8 +163,13 @@ class TextAdapter:
             return ParsedActionFeedback()
         tool = last_action.get("tool")
         params = last_action.get("params", {}) or {}
-        refused = bool(last_action.get("refused", False))
-        reason = last_action.get("reason")
+        if "refused" in last_action:
+            refused = bool(last_action.get("refused", False))
+        elif "ok" in last_action:
+            refused = not bool(last_action.get("ok", True))
+        else:
+            refused = False
+        reason = last_action.get("reason") or last_action.get("error")
         return ParsedActionFeedback(
             tool=str(tool) if tool is not None else None,
             params=dict(params) if isinstance(params, Mapping) else {},

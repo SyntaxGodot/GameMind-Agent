@@ -100,3 +100,21 @@ def test_structured_space_decode() -> None:
     action = space.from_policy_output(out)
     assert action.intent == "press_key"
     assert action.keys == (NAMED_KEYS[0],)
+
+
+def test_sequence_to_harness_params(adapter: ActionAdapter) -> None:
+    action = CanonicalAction(
+        intent="sequence",
+        steps=(
+            (200, "hold_keys", {"keys": ["ArrowRight"]}),
+            (150, "click", {"x": 100, "y": 120}),
+            (0, "key_up", {"key": "ArrowRight"}),
+        ),
+    )
+    tool, params = adapter.to_tool_params(action)
+    assert tool == "sequence"
+    steps = params["steps"]
+    assert len(steps) == 3
+    assert steps[0] == {"duration_ms": 200, "keys": ["ArrowRight"]}
+    assert steps[1] == {"duration_ms": 150, "x": 100, "y": 120, "buttons": ["left"]}
+    assert steps[2] == {"duration_ms": 0, "keys": []}
