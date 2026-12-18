@@ -7,6 +7,7 @@ execution, optional VLM reasoning, and online UCB combat training.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -14,8 +15,10 @@ from gga_agent.actions.base import CanonicalAction
 from gga_agent.obs.unified import UnifiedObservation
 from gga_agent.policies.base import BasePolicy
 from gga_agent.policies.combat_trainer import CombatTrainer
-from gga_agent.policies.vlm_backend import LLaVABackend
 from gga_agent.utils.logging import get_logger
+
+if TYPE_CHECKING:
+    from gga_agent.policies.vlm_backend import LLaVABackend
 
 __all__ = ["HybridPolicy"]
 
@@ -40,6 +43,8 @@ class HybridPolicy(BasePolicy):
     def __post_init__(self) -> None:
         if self.use_vlm:
             try:
+                from gga_agent.policies.vlm_backend import LLaVABackend
+
                 self._vlm = LLaVABackend()
             except Exception as exc:
                 _LOG.warning("Failed to load VLM (%s); falling back to vision tracking", exc)
