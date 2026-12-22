@@ -170,6 +170,14 @@ class ActionAdapter:
                 elif tool == "move":
                     step_dict["x"] = self._bound(int(step_params["x"]), self.viewport_width)
                     step_dict["y"] = self._bound(int(step_params["y"]), self.viewport_height)
+                elif tool == "raw":
+                    if "keys" in step_params:
+                        step_dict["keys"] = [str(k) for k in step_params["keys"][:8]]
+                    if "buttons" in step_params:
+                        step_dict["buttons"] = [b for b in step_params["buttons"] if b in _BUTTONS]
+                    if "x" in step_params and "y" in step_params:
+                        step_dict["x"] = self._bound(int(step_params["x"]), self.viewport_width)
+                        step_dict["y"] = self._bound(int(step_params["y"]), self.viewport_height)
 
                 harness_steps.append(step_dict)
 

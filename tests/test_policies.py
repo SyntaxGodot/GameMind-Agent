@@ -129,21 +129,58 @@ def test_reflection_loop() -> None:
 
 
 def test_hybrid_policy_openers_and_combat(unified_obs) -> None:
-    policy = HybridPolicy(use_vlm=False)
+    policy = HybridPolicy(use_vlm=False, seed=0)
     policy.reset()
     a1 = policy.act(unified_obs)
     a2 = policy.act(unified_obs)
     a3 = policy.act(unified_obs)
-    assert a1.keys == ("Space",)
-    assert a2.keys == ("Enter",)
-    assert a3.intent == "click"
+    assert a1.intent == "click"
+    assert a2.intent == "click"
+    assert a3.keys == ("Space",)
 
     a4 = policy.act(unified_obs)
-    assert a4.intent == "sequence"
-    policy.observe_outcome(unified_obs, score=10.0)
-    assert policy._combat_trainer._battle_active is True
+    assert a4.keys == ("Enter",)
     a5 = policy.act(unified_obs)
     assert isinstance(a5, CanonicalAction)
+
+    policy.observe_outcome(unified_obs, score=10.0)
+    assert policy._combat_trainer._battle_active is True
+
+
+def test_hybrid_policy_shooter_brief_and_skip_persistence(jpeg_frame: bytes) -> None:
+    builder = UnifiedObservationBuilder(
+        frame_adapter=FrameAdapter(stack=4),
+        text_adapter=TextAdapter(),
+    )
+    obs = builder.build(
+        FakeObservation(
+            image=jpeg_frame,
+            elapsed_s=1.0,
+            info={
+                "description": "Destroy rival ships. Maximize dollars.",
+                "controls": "Click Play. Use WASD, move mouse to aim, hold left mouse button.",
+                "width": 640,
+                "height": 480,
+            },
+        )
+    )
+    policy = HybridPolicy(use_vlm=False, seed=1)
+    first = policy.act(obs)
+    assert first.intent == "click"
+    assert policy._is_shooter is True
+    assert any(kind == "aim_fire" for kind, _ in policy._arms)
+    assert "a" in policy._keys and "d" in policy._keys
+
+    # Exhaust remaining openers, then verify multi-tick hold returns noop (skip)
+    for _ in range(3):
+        policy.act(obs)
+    next_action = policy.act(obs)
+    assert isinstance(next_action, CanonicalAction)
+    # Force a hold arm with remaining ticks and confirm skip is emitted while not stuck
+    policy._left = 3
+    policy._still = 0
+    policy._trace.append(0)  # hold arm
+    assert policy.act(obs).is_noop()
 
 
 def test_combat_trainer_updates_weights(unified_obs) -> None:

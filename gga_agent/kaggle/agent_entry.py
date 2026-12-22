@@ -58,7 +58,7 @@ class Agent:
         self._policy_name = policy
         self._policy: Policy = build_policy(policy, **(policy_kwargs or {}))
         self._builder = UnifiedObservationBuilder(
-            frame_adapter=FrameAdapter(stack=stack),
+            frame_adapter=FrameAdapter(stack=stack, resize=(160, 120)),
             text_adapter=TextAdapter(),
         )
         self._adapter = ActionAdapter(viewport_width=viewport[0], viewport_height=viewport[1])
